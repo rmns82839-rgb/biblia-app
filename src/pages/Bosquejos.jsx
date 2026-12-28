@@ -739,7 +739,7 @@ export default function Bosquejos() {
   ]
 
   return (
-    <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, maxWidth: '100%' }}>
 
       {/* ─── TOPBAR DEL BOSQUEJO ─── */}
       <div className="bosquejo-topbar" style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', position: 'sticky', top: 56, zIndex: 85 }}>
