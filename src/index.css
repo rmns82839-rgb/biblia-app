@@ -801,3 +801,9 @@ body::before {
   .mobile-nav { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .mobile-nav a, .mobile-nav button { flex: none; width: 100%; min-width: 0; padding: 6px 2px; font-size: 8px; letter-spacing: 0; text-align: center; }
 }
+
+/* Evita que la página se ensanche en móvil (el brillo del Home medía 600px) */
+html, body { overflow-x: hidden; max-width: 100%; }
+.home { overflow-x: clip; max-width: 100%; }
+.home::before { width: min(600px, 100%); }
+.app, .content { max-width: 100%; min-width: 0; }
