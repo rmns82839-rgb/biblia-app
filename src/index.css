@@ -794,3 +794,10 @@ body::before {
   .rey-axis, .rey-cell:empty { display: none; }
   .rey-caidas { grid-template-columns: 1fr; }
 }
+
+/* Barra inferior móvil: 6 columnas iguales, sin cortar etiquetas */
+.mobile-nav { padding: 0 !important; display: none; }
+@media (max-width: 768px) {
+  .mobile-nav { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mobile-nav a, .mobile-nav button { flex: none; width: 100%; min-width: 0; padding: 6px 2px; font-size: 8px; letter-spacing: 0; text-align: center; }
+}

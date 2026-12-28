@@ -89,7 +89,7 @@ const FRUTO_COLORES = [
 // ─── HELPERS ─────────────────────────────────────────────────
 function truncar(t, n = 120) {
   if (!t) return ''
-  return t.length > n ? t.substring(0, n) + '...' : t
+  return t // texto completo, sin cortes con '...'
 }
 
 function Chip({ label, color, active, onClick }) {

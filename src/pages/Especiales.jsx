@@ -78,7 +78,7 @@ const ESTADO_JUICIO = {
 
 function truncar(texto, max = 120) {
   if (!texto) return ''
-  return texto.length > max ? texto.substring(0, max) + '...' : texto
+  return texto // texto completo, sin cortes con '...'
 }
 
 // ─── TARJETA VERSÍCULO ───────────────────────────────────────
