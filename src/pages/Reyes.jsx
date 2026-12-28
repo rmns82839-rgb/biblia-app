@@ -131,6 +131,19 @@ export default function Reyes() {
   const [filtroEval, setFiltroEval] = useState('todos')
   const [busqueda, setBusqueda]     = useState('')
   const navigate = useNavigate()
+  const [scrolled, setScrolled] = useState(false)
+  const [manual, setManual] = useState(false)
+
+  // Al bajar, los controles se contraen en una barra fija; al volver arriba se expanden
+  useEffect(() => {
+    const onScroll = () => {
+      const bajo = window.scrollY > 90
+      setScrolled(bajo)
+      if (!bajo) setManual(false)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     getReyes().then(d => { setReyes(d); setLoading(false) }).catch(() => setLoading(false))
@@ -149,6 +162,8 @@ export default function Reyes() {
     .filter(r => !busqueda || r.nombre.toLowerCase().includes(busqueda.toLowerCase()))
     .sort((a, b) => b.inicio_ac - a.inicio_ac)
 
+  const compacto = scrolled && !manual
+
   // Timeline
   const MIN_ANO = 586; const MAX_ANO = 1050; const RANGO = MAX_ANO - MIN_ANO
   const pct = ano => ((MAX_ANO - ano) / RANGO) * 100
@@ -166,6 +181,17 @@ export default function Reyes() {
         </p>
       </div>
 
+      {/* ═══ BARRA FIJA: controles + leyenda (se contrae al hacer scroll) ═══ */}
+      <div className="reyes-sticky">
+        <button type="button" className="reyes-sticky-bar" onClick={() => setManual(m => !m)} aria-expanded={!compacto}>
+          <span className="reyes-sticky-resumen">
+            {{ paralelo: '⚖️ Paralelo', lista: '☰ Lista', timeline: '📅 Timeline' }[vista]}
+            {filtroEval !== 'todos' ? ` · ${filtroEval}` : ''}
+            {busqueda ? ` · "${busqueda}"` : ''}
+          </span>
+          <span className="reyes-sticky-toggle">{compacto ? '☰ Filtros ▾' : '☰ Ocultar ▴'}</span>
+        </button>
+        <div className={`reyes-panel${compacto ? ' reyes-panel-cerrado' : ''}`}>
       {/* Controles */}
       <div className="reyes-controls" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16, alignItems: 'center' }}>
         <input
@@ -202,6 +228,15 @@ export default function Reyes() {
             <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)' }}>{l.label}</span>
           </div>
         ))}
+      </div>
+        </div>
+
+        {/* Regla de años fija (solo en Timeline) */}
+        {vista === 'timeline' && (
+          <div className="reyes-regla" style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)' }}>
+            <span>1050 a.C.</span><span>950</span><span>850</span><span>750</span><span>650 a.C.</span>
+          </div>
+        )}
       </div>
 
       {loading && <div className="loading"><div className="loading-dot"/><div className="loading-dot"/><div className="loading-dot"/></div>}
@@ -266,10 +301,6 @@ export default function Reyes() {
       {/* ═══════════ VISTA TIMELINE ═══════════ */}
       {!loading && vista === 'timeline' && (
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)' }}>
-            <span>1050 a.C.</span><span>950</span><span>850</span><span>750</span><span>650 a.C.</span>
-          </div>
-
           {/* Judá */}
           <div style={{ marginBottom: 4, fontFamily: 'var(--mono)', fontSize: 9, color: C.Juda, letterSpacing: '0.08em', marginTop: 16 }}>JUDÁ</div>
           {[...unidos, ...reyes.filter(r => r.reino === 'Judá')].map(r => {

@@ -869,3 +869,16 @@ html, body { overflow-x: hidden; max-width: 100%; }
   .proposito-card { min-width: 0; }
   .proposito-card > div { min-width: 0; }
 }
+
+/* ═══ Reyes: controles fijos que se contraen al hacer scroll ═══ */
+.reyes-sticky { position: sticky; top: 56px; z-index: 60; background: var(--bg, #0d0b08); margin: 0 -28px 12px; padding: 0 28px; border-bottom: 1px solid var(--border); }
+.reyes-sticky-bar { display: none; width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; background: none; border: none; color: var(--gold); font-family: var(--mono); font-size: 11px; cursor: pointer; text-align: left; }
+.reyes-sticky-resumen { min-width: 0; overflow-wrap: anywhere; }
+.reyes-sticky-toggle { flex-shrink: 0; border: 1px solid var(--gold-dim, var(--border2)); border-radius: 8px; padding: 6px 10px; }
+.reyes-panel { overflow: hidden; max-height: 70vh; overflow-y: auto; transition: max-height .25s ease, opacity .2s; padding-top: 8px; }
+.reyes-regla { padding: 6px 0 8px; }
+@media (max-width: 768px) {
+  .reyes-sticky { top: 52px; margin: 0 -12px 10px; padding: 0 12px; }
+  .reyes-sticky-bar { display: flex; }
+  .reyes-panel-cerrado { max-height: 0; opacity: 0; padding-top: 0; overflow: hidden; pointer-events: none; }
+}
