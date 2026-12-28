@@ -882,3 +882,11 @@ body { max-width: 100%; }
   .reyes-sticky-bar { display: flex; }
   .reyes-panel-cerrado { max-height: 0; opacity: 0; padding-top: 0; overflow: hidden; pointer-events: none; }
 }
+
+/* ═══ Reyes: paralelo real ═══ */
+.reyes-cols-head { display: grid; grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); padding: 6px 0 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; font-weight: 700; }
+.reyes-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; max-height: 62vh; overflow-y: auto; background: var(--surface); border-top: 1px solid var(--gold-dim, var(--border2)); box-shadow: 0 -10px 30px rgba(0,0,0,.6); padding: 46px 12px 14px; }
+.reyes-sheet-close { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,.08); color: #fff; font-size: 14px; cursor: pointer; z-index: 2; }
+@media (max-width: 768px) {
+  .reyes-sheet { bottom: 56px; max-height: 58vh; }
+}

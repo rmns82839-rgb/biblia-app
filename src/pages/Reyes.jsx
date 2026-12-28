@@ -20,8 +20,8 @@ const C = { Unido: '#C9A84C', Juda: '#60A5FA', Israel: '#34D399' }
 const CE = { bueno: '#34D399', malo: '#F87171', mixto: '#FBBF24' }
 const IE = { bueno: '✅', malo: '❌', mixto: '⚠️' }
 
-function TarjetaRey({ rey, color, etiqueta }) {
-  const [open, setOpen] = useState(false)
+function TarjetaRey({ rey, color, etiqueta, abierto = false }) {
+  const [open, setOpen] = useState(abierto)
   const navigate = useNavigate()
   const ec = CE[rey.evaluacion] || color
   const eventos = rey.eventos_clave ? rey.eventos_clave.split('|') : []
@@ -124,6 +124,108 @@ function TarjetaRey({ rey, color, etiqueta }) {
   )
 }
 
+// ─── PARALELO REAL ───────────────────────────────────────────────
+// Judá (izquierda) e Israel (derecha) sobre el MISMO eje de tiempo:
+// la altura de cada bloque es proporcional a los años de reinado.
+const ESC = 9        // píxeles por año
+const ANO_INI = 1050 // a.C. (arriba)
+const ANO_FIN = 586  // a.C. (abajo)
+const ALTO_MIN = 46  // para que quepa el nombre completo
+const EJE = 44       // ancho de la columna central
+
+function colocar(lista) {
+  let limite = -Infinity
+  return [...lista].sort((a, b) => b.inicio_ac - a.inicio_ac).map(r => {
+    const ini = Number(r.inicio_ac); const fin = Number(r.fin_ac ?? ini)
+    let top = (ANO_INI - ini) * ESC + 8
+    if (top < limite) top = limite // un rey corto nunca tapa al siguiente
+    const h = Math.max(ALTO_MIN, (ini - fin) * ESC - 2)
+    limite = top + h + 3
+    return { r, top, h }
+  })
+}
+
+function Bloque({ r, top, h, color, sel, onSel, lleno }) {
+  const ec = CE[r.evaluacion] || color
+  const activo = sel?.id === r.id
+  return (
+    <div
+      onClick={() => onSel(activo ? null : r)}
+      style={{
+        position: 'absolute', top, height: h, left: 0, right: 0,
+        background: `${ec}${activo ? '38' : '1f'}`,
+        border: `1px solid ${ec}${activo ? 'cc' : '55'}`, borderLeft: `4px solid ${ec}`,
+        borderRadius: 6, padding: '4px 8px', cursor: 'pointer', overflow: 'hidden',
+        display: 'flex', flexDirection: lleno ? 'row' : 'column', justifyContent: 'center',
+        alignItems: lleno ? 'center' : 'flex-start', gap: lleno ? 12 : 1, boxSizing: 'border-box',
+      }}
+    >
+      <span style={{ fontFamily: 'var(--mono)', fontSize: 11, fontWeight: 600, color: '#fff', lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+        {r.nombre} {IE[r.evaluacion]}
+      </span>
+      <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'rgba(255,255,255,0.6)', lineHeight: 1.2 }}>
+        {r.inicio_ac}–{r.fin_ac}{h > 60 ? ` · ${r.anos_reinado} ${r.anos_reinado === 1 ? 'año' : 'años'}` : ''}
+      </span>
+    </div>
+  )
+}
+
+function ParaleloReal({ unidos, juda, israel, sel, onSel }) {
+  const colU = colocar(unidos), colJ = colocar(juda), colI = colocar(israel)
+  const fondo = Math.max(0, ...[...colU, ...colJ, ...colI].map(x => x.top + x.h))
+  const alto = Math.max((ANO_INI - ANO_FIN) * ESC + 40, fondo + 40)
+  const marcas = []
+  for (let a = ANO_INI; a >= ANO_FIN; a -= 25) marcas.push(a)
+  const ancho = `calc((100% - ${EJE}px) / 2)`
+
+  return (
+    <div style={{ position: 'relative', height: alto, marginBottom: 120 }}>
+      {/* Eje central de años */}
+      <div style={{ position: 'absolute', top: 0, bottom: 0, left: `calc(50% - ${EJE / 2}px)`, width: EJE }}>
+        <div style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: 1, background: 'var(--border2)' }} />
+        {marcas.map(a => {
+          const grande = a % 50 === 0
+          return (
+            <div key={a} style={{ position: 'absolute', top: (ANO_INI - a) * ESC + 8, left: 0, right: 0, display: 'flex', justifyContent: 'center', transform: 'translateY(-50%)' }}>
+              {grande
+                ? <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--gold)', background: 'var(--bg, #0d0b08)', padding: '1px 3px', zIndex: 1 }}>{a}</span>
+                : <span style={{ width: 8, height: 1, background: 'var(--border2)' }} />}
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Reino unido (ancho completo) */}
+      {colU.map(({ r, top, h }) => (
+        <div key={r.id} style={{ position: 'absolute', top, height: h, left: 0, right: 0 }}>
+          <Bloque r={r} top={0} h={h} color={C.Unido} sel={sel} onSel={onSel} lleno />
+        </div>
+      ))}
+
+      {/* División del reino */}
+      <div style={{ position: 'absolute', top: (ANO_INI - 930) * ESC + 8, left: 0, right: 0, borderTop: '1px dashed #F87171', zIndex: 2, pointerEvents: 'none' }}>
+        <span style={{ position: 'absolute', right: 0, top: -9, fontFamily: 'var(--mono)', fontSize: 8, color: '#F87171', background: 'var(--bg, #0d0b08)', padding: '0 4px' }}>⚡ División 930</span>
+      </div>
+      {/* Caídas */}
+      <div style={{ position: 'absolute', top: (ANO_INI - 722) * ESC + 8, right: 0, width: ancho, borderTop: '1px dashed #F87171', pointerEvents: 'none' }}>
+        <span style={{ position: 'absolute', right: 0, top: 2, fontFamily: 'var(--mono)', fontSize: 8, color: '#F87171' }}>💔 Caída de Samaria 722</span>
+      </div>
+      <div style={{ position: 'absolute', top: (ANO_INI - 586) * ESC + 8, left: 0, width: ancho, borderTop: '1px dashed #F87171', pointerEvents: 'none' }}>
+        <span style={{ position: 'absolute', left: 0, top: 2, fontFamily: 'var(--mono)', fontSize: 8, color: '#F87171' }}>💔 Caída de Jerusalén 586</span>
+      </div>
+
+      {/* Columna Judá */}
+      <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: ancho }}>
+        {colJ.map(x => <Bloque key={x.r.id} {...x} color={C.Juda} sel={sel} onSel={onSel} />)}
+      </div>
+      {/* Columna Israel */}
+      <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: ancho }}>
+        {colI.map(x => <Bloque key={x.r.id} {...x} color={C.Israel} sel={sel} onSel={onSel} />)}
+      </div>
+    </div>
+  )
+}
+
 export default function Reyes() {
   const [reyes, setReyes]     = useState([])
   const [loading, setLoading] = useState(true)
@@ -133,6 +235,7 @@ export default function Reyes() {
   const navigate = useNavigate()
   const [scrolled, setScrolled] = useState(false)
   const [manual, setManual] = useState(false)
+  const [sel, setSel] = useState(null)
 
   // Al bajar, los controles se contraen en una barra fija; al volver arriba se expanden
   useEffect(() => {
@@ -183,6 +286,7 @@ export default function Reyes() {
 
       {/* ═══ BARRA FIJA: controles + leyenda (se contrae al hacer scroll) ═══ */}
       <div className="reyes-sticky">
+        {scrolled && (
         <button type="button" className="reyes-sticky-bar" onClick={() => setManual(m => !m)} aria-expanded={!compacto}>
           <span className="reyes-sticky-resumen">
             {{ paralelo: '⚖️ Paralelo', lista: '☰ Lista', timeline: '📅 Timeline' }[vista]}
@@ -191,6 +295,7 @@ export default function Reyes() {
           </span>
           <span className="reyes-sticky-toggle">{compacto ? '☰ Filtros ▾' : '☰ Ocultar ▴'}</span>
         </button>
+        )}
         <div className={`reyes-panel${compacto ? ' reyes-panel-cerrado' : ''}`}>
       {/* Controles */}
       <div className="reyes-controls" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16, alignItems: 'center' }}>
@@ -231,6 +336,15 @@ export default function Reyes() {
       </div>
         </div>
 
+        {/* Encabezado de columnas fijo (Paralelo real) */}
+        {vista === 'paralelo' && (
+          <div className="reyes-cols-head">
+            <span style={{ color: C.Juda }}>◀ JUDÁ · SUR</span>
+            <span style={{ color: 'var(--text-muted)', textAlign: 'center' }}>a.C.</span>
+            <span style={{ color: C.Israel, textAlign: 'right' }}>ISRAEL · NORTE ▶</span>
+          </div>
+        )}
+
         {/* Regla de años fija (solo en Timeline) */}
         {vista === 'timeline' && (
           <div className="reyes-regla" style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)' }}>
@@ -241,51 +355,9 @@ export default function Reyes() {
 
       {loading && <div className="loading"><div className="loading-dot"/><div className="loading-dot"/><div className="loading-dot"/></div>}
 
-      {/* ═══════════ VISTA PARALELA ═══════════ */}
+      {/* ═══════════ VISTA PARALELA REAL: dos columnas sobre un mismo eje de tiempo ═══════════ */}
       {!loading && vista === 'paralelo' && (
-        <div>
-          {/* Reino Unido */}
-          {unidos.length > 0 && (
-            <div style={{ marginBottom: 24 }}>
-              <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: C.Unido, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: `${C.Unido}08`, borderRadius: 4, border: `1px solid ${C.Unido}20` }}>
-                <div style={{ width: 8, height: 8, borderRadius: 2, background: C.Unido }}/>
-                Reino Unido — 1050 a.C. — Saúl, David, Salomón
-              </div>
-              {unidos.map(r => <TarjetaRey key={r.id} rey={r} color={C.Unido} />)}
-            </div>
-          )}
-
-          {/* Divisor */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, #F87171)' }}/>
-            <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: '#F87171', letterSpacing: '0.08em', whiteSpace: 'nowrap', border: '1px solid rgba(248,113,113,0.3)', borderRadius: 4, padding: '5px 12px' }}>
-              ⚡ DIVISIÓN DEL REINO — 930 a.C.
-            </div>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, #F87171, transparent)' }}/>
-          </div>
-
-          {/* Paralelo cronológico: cada fila es un rey, ordenado por año; Judá a la izquierda, Israel a la derecha */}
-          <div className="rey-par-head">
-            <div style={{ color: C.Juda }}>■ Judá (sur) · {juda.length}</div>
-            <div className="rey-axis-head">a.C.</div>
-            <div style={{ color: C.Israel }}>■ Israel (norte) · {israel.length}</div>
-          </div>
-          {filasPar.map(r => {
-            const esJuda = r.reino === 'Judá'
-            const card = <TarjetaRey rey={r} color={esJuda ? C.Juda : C.Israel} etiqueta={esJuda ? 'Judá' : 'Israel'} />
-            return (
-              <div className="rey-row" key={r.id}>
-                <div className="rey-cell">{esJuda ? card : null}</div>
-                <div className="rey-axis"><span>{r.inicio_ac}</span></div>
-                <div className="rey-cell">{!esJuda ? card : null}</div>
-              </div>
-            )
-          })}
-          <div className="rey-caidas">
-            <div>💔 Caída de Samaria — 722 a.C. (Asiria)</div>
-            <div>💔 Caída de Jerusalén — 586 a.C. (Nabucodonosor)</div>
-          </div>
-        </div>
+        <ParaleloReal unidos={unidos} juda={juda} israel={israel} sel={sel} onSel={setSel} />
       )}
 
       {/* ═══════════ VISTA LISTA ═══════════ */}
@@ -349,6 +421,13 @@ export default function Reyes() {
           <div style={{ height: 1, background: 'rgba(248,113,113,0.4)', marginTop: 8, position: 'relative' }}>
             <span style={{ position: 'absolute', left: `${pct(722)}%`, top: -10, fontFamily: 'var(--mono)', fontSize: 8, color: '#F87171', whiteSpace: 'nowrap' }}>Caída 722 a.C.</span>
           </div>
+        </div>
+      )}
+
+      {sel && vista === 'paralelo' && (
+        <div className="reyes-sheet">
+          <button type="button" className="reyes-sheet-close" onClick={() => setSel(null)} aria-label="Cerrar">✕</button>
+          <TarjetaRey key={sel.id} rey={sel} abierto color={sel.reino === 'Judá' ? C.Juda : sel.reino === 'Israel' ? C.Israel : C.Unido} etiqueta={sel.reino} />
         </div>
       )}
     </main>
