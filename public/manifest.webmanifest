@@ -1,0 +1,28 @@
+{
+  "name": "BibleApp RV1960",
+  "short_name": "BibleApp",
+  "description": "Estudio bíblico completo con la Reina Valera 1960",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14102f",
+  "theme_color": "#14102f",
+  "icons": [
+    {
+      "src": "pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
