@@ -803,7 +803,7 @@ body::before {
 }
 
 /* Evita que la página se ensanche en móvil (el brillo del Home medía 600px) */
-html, body { overflow-x: hidden; max-width: 100%; }
+body { max-width: 100%; }
 .home { overflow-x: clip; max-width: 100%; }
 .home::before { width: min(600px, 100%); }
 .app, .content { max-width: 100%; min-width: 0; }
