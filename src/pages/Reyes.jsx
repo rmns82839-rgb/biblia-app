@@ -20,7 +20,7 @@ const C = { Unido: '#C9A84C', Juda: '#60A5FA', Israel: '#34D399' }
 const CE = { bueno: '#34D399', malo: '#F87171', mixto: '#FBBF24' }
 const IE = { bueno: '✅', malo: '❌', mixto: '⚠️' }
 
-function TarjetaRey({ rey, color }) {
+function TarjetaRey({ rey, color, etiqueta }) {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
   const ec = CE[rey.evaluacion] || color
@@ -39,6 +39,7 @@ function TarjetaRey({ rey, color }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5, flexWrap: 'wrap' }}>
           <span style={{ fontFamily: 'var(--crimson)', fontSize: 17, color: 'var(--text)', fontWeight: 500 }}>{rey.nombre}</span>
           <span style={{ fontSize: 13 }}>{IE[rey.evaluacion]}</span>
+          {etiqueta && <span className="rey-reino-tag" style={{ color, borderColor: color + '50' }}>{etiqueta}</span>}
           <span style={{ fontFamily: 'var(--mono)', fontSize: 8, color, background: `${color}15`, border: `1px solid ${color}30`, borderRadius: 3, padding: '2px 6px', marginLeft: 'auto' }}>
             {rey.libro_referencia} {rey.cap_referencia}:{rey.vers_referencia}
           </span>
@@ -142,6 +143,7 @@ export default function Reyes() {
   const israel = reyes.filter(r => r.reino === 'Israel')
     .filter(r => filtroEval === 'todos' || r.evaluacion === filtroEval)
     .filter(r => !busqueda || r.nombre.toLowerCase().includes(busqueda.toLowerCase()))
+  const filasPar = [...juda, ...israel].sort((a, b) => b.inicio_ac - a.inicio_ac)
   const todos  = reyes
     .filter(r => filtroEval === 'todos' || r.evaluacion === filtroEval)
     .filter(r => !busqueda || r.nombre.toLowerCase().includes(busqueda.toLowerCase()))
@@ -152,7 +154,7 @@ export default function Reyes() {
   const pct = ano => ((MAX_ANO - ano) / RANGO) * 100
 
   return (
-    <main style={{ flex: 1, padding: '24px 28px 100px', maxWidth: 1020, minWidth: 0 }}>
+    <main className="reyes-main" style={{ flex: 1, padding: '24px 28px 100px', maxWidth: 1100, minWidth: 0 }}>
 
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
@@ -227,31 +229,26 @@ export default function Reyes() {
             <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, #F87171, transparent)' }}/>
           </div>
 
-          {/* Columnas paralelas */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-            {/* Judá */}
-            <div>
-              <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: C.Juda, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: `${C.Juda}08`, borderRadius: 4, border: `1px solid ${C.Juda}20` }}>
-                <div style={{ width: 8, height: 8, borderRadius: 2, background: C.Juda }}/>
-                Reino de Judá — {juda.length} reyes
+          {/* Paralelo cronológico: cada fila es un rey, ordenado por año; Judá a la izquierda, Israel a la derecha */}
+          <div className="rey-par-head">
+            <div style={{ color: C.Juda }}>■ Judá (sur) · {juda.length}</div>
+            <div className="rey-axis-head">a.C.</div>
+            <div style={{ color: C.Israel }}>■ Israel (norte) · {israel.length}</div>
+          </div>
+          {filasPar.map(r => {
+            const esJuda = r.reino === 'Judá'
+            const card = <TarjetaRey rey={r} color={esJuda ? C.Juda : C.Israel} etiqueta={esJuda ? 'Judá' : 'Israel'} />
+            return (
+              <div className="rey-row" key={r.id}>
+                <div className="rey-cell">{esJuda ? card : null}</div>
+                <div className="rey-axis"><span>{r.inicio_ac}</span></div>
+                <div className="rey-cell">{!esJuda ? card : null}</div>
               </div>
-              {juda.map(r => <TarjetaRey key={r.id} rey={r} color={C.Juda} />)}
-              <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: '#F87171', padding: '8px 12px', background: 'rgba(248,113,113,0.06)', borderRadius: 4, border: '1px solid rgba(248,113,113,0.2)', marginTop: 8 }}>
-                💔 Caída de Jerusalén — 586 a.C. (Nabucodonosor)
-              </div>
-            </div>
-
-            {/* Israel */}
-            <div>
-              <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: C.Israel, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: `${C.Israel}08`, borderRadius: 4, border: `1px solid ${C.Israel}20` }}>
-                <div style={{ width: 8, height: 8, borderRadius: 2, background: C.Israel }}/>
-                Reino de Israel — {israel.length} reyes
-              </div>
-              {israel.map(r => <TarjetaRey key={r.id} rey={r} color={C.Israel} />)}
-              <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: '#F87171', padding: '8px 12px', background: 'rgba(248,113,113,0.06)', borderRadius: 4, border: '1px solid rgba(248,113,113,0.2)', marginTop: 8 }}>
-                💔 Caída de Samaria — 722 a.C. (Asiria)
-              </div>
-            </div>
+            )
+          })}
+          <div className="rey-caidas">
+            <div>💔 Caída de Samaria — 722 a.C. (Asiria)</div>
+            <div>💔 Caída de Jerusalén — 586 a.C. (Nabucodonosor)</div>
           </div>
         </div>
       )}
@@ -262,7 +259,7 @@ export default function Reyes() {
           <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text-muted)', marginBottom: 14 }}>
             {todos.length} reyes · orden cronológico
           </div>
-          {todos.map(r => <TarjetaRey key={r.id} rey={r} color={C[r.reino] || 'var(--gold)'} />)}
+          {todos.map(r => <TarjetaRey key={r.id} rey={r} color={C[r.reino === 'Judá' ? 'Juda' : r.reino] || 'var(--gold)'} etiqueta={r.reino} />)}
         </div>
       )}
 

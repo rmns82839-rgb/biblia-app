@@ -772,3 +772,25 @@ body::before {
 }
 
 .fade-in { animation: fadeIn 0.3s ease both; }
+/* ═══ Reyes: paralelo cronológico ═══ */
+.rey-par-head, .rey-row { display: grid; grid-template-columns: minmax(0,1fr) 64px minmax(0,1fr); column-gap: 10px; }
+.rey-par-head { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg, #0d0b08); z-index: 5; }
+.rey-par-head > div:nth-child(1) { text-align: left; }
+.rey-par-head > div:nth-child(3) { text-align: right; }
+.rey-axis-head { text-align: center; color: var(--text-muted); }
+.rey-cell:empty { min-height: 0; }
+.rey-axis { position: relative; display: flex; justify-content: center; }
+.rey-axis::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--border2); }
+.rey-axis span { position: relative; z-index: 1; align-self: flex-start; margin-top: 12px; font-family: var(--mono); font-size: 9px; color: var(--gold); background: var(--surface); border: 1px solid var(--border2); border-radius: 3px; padding: 2px 5px; }
+.rey-reino-tag { font-family: var(--mono); font-size: 8px; border: 1px solid; border-radius: 3px; padding: 1px 5px; }
+.rey-caidas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; font-family: var(--mono); font-size: 9px; color: #F87171; }
+.rey-caidas > div { padding: 8px 12px; background: rgba(248,113,113,.06); border: 1px solid rgba(248,113,113,.2); border-radius: 4px; }
+@media (max-width: 760px) {
+  .reyes-main { padding: 16px 12px 100px !important; }
+  .rey-par-head, .rey-row { grid-template-columns: 1fr; }
+  .rey-par-head { grid-template-columns: 1fr 1fr; }
+  .rey-par-head .rey-axis-head { display: none; }
+  .rey-par-head > div:nth-child(3) { text-align: right; }
+  .rey-axis, .rey-cell:empty { display: none; }
+  .rey-caidas { grid-template-columns: 1fr; }
+}

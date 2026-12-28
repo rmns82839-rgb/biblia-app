@@ -1,4 +1,4 @@
-﻿import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom'
+import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import Home        from './pages/Home.jsx'
 import Reader      from './pages/Reader.jsx'
@@ -30,13 +30,13 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <NavLink to="/" className="topbar-logo">
-          BibleApp <span>RV1960</span>
+          ✦ BibleApp <span>RV1960</span>
         </NavLink>
         <form className="topbar-search" onSubmit={handleSearch}>
-          <span className="topbar-search-icon">search</span>
+          <span className="topbar-search-icon">🔍</span>
           <input
             type="text"
-            placeholder="Buscar versiculo, palabra..."
+            placeholder="Buscar versículo, palabra..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
           />
@@ -48,11 +48,11 @@ export default function App() {
           <NavLink to="/patrones">Patrones</NavLink>
           <NavLink to="/especiales">Estudios</NavLink>
           <NavLink to="/reyes">Reyes</NavLink>
-          <NavLink to="/angeles">Angeles</NavLink>
-          <NavLink to="/cristologia">Cristologia</NavLink>
-          <NavLink to="/numerologia">Numeros</NavLink>
+          <NavLink to="/angeles">Ángeles</NavLink>
+          <NavLink to="/cristologia">Cristología</NavLink>
+          <NavLink to="/numerologia">Números</NavLink>
           <NavLink to="/bosquejos">Bosquejos</NavLink>
-          <NavLink to="/neumatologia">Espiritu</NavLink>
+          <NavLink to="/neumatologia">Espíritu</NavLink>
         </nav>
       </header>
 
@@ -74,12 +74,12 @@ export default function App() {
       </div>
 
       <nav className="mobile-nav">
-        <NavLink to="/" end><span className="icon">home</span>Inicio</NavLink>
-        <NavLink to="/leer/1"><span className="icon">book</span>Leer</NavLink>
-        <NavLink to="/buscar"><span className="icon">search</span>Buscar</NavLink>
-        <NavLink to="/especiales"><span className="icon">star</span>Estudios</NavLink>
-        <NavLink to="/bosquejos"><span className="icon">edit</span>Bosquejos</NavLink>
-        <NavLink to="/patrones"><span className="icon">chart</span>Patrones</NavLink>
+        <NavLink to="/" end><span className="icon">🏠</span>Inicio</NavLink>
+        <NavLink to="/leer/1"><span className="icon">📖</span>Leer</NavLink>
+        <NavLink to="/buscar"><span className="icon">🔍</span>Buscar</NavLink>
+        <NavLink to="/especiales"><span className="icon">⭐</span>Estudios</NavLink>
+        <NavLink to="/bosquejos"><span className="icon">✏️</span>Bosquejos</NavLink>
+        <NavLink to="/patrones"><span className="icon">📊</span>Patrones</NavLink>
       </nav>
     </div>
   )
