@@ -256,7 +256,7 @@ export default function Reader() {
         <h1 className="verse-book-title">{libro.nombre}</h1>
 
         {/* Controles */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div className="reader-opts" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
           {/* Botón índice de versículos */}
           <button
             onClick={() => setShowIndice(!showIndice)}
@@ -272,7 +272,7 @@ export default function Reader() {
             # Versículos
           </button>
 
-          <div style={{ width: 1, height: 16, background: 'var(--border2)' }}/>
+          <div className="reader-opts-div" style={{ width: 1, height: 16, background: 'var(--border2)' }}/>
 
           {/* Resaltados */}
           {[

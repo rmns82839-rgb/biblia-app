@@ -211,7 +211,7 @@ export default function Especiales() {
     <main style={{ flex: 1, padding: '28px 32px 100px', maxWidth: 860, minWidth: 0 }}>
 
       {/* ─── TABS PRINCIPALES ─── */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 24, background: 'var(--surface2)', padding: 4, borderRadius: 8, flexWrap: 'wrap' }}>
+      <div className="tabs-eq" style={{ display: 'flex', gap: 4, marginBottom: 24, background: 'var(--surface2)', padding: 4, borderRadius: 8, flexWrap: 'wrap' }}>
         {[
           { key: 'profecias', icon: '🟠', label: `Profecías Mesiánicas`, count: profecias.length || 272 },
           { key: 'juicios',   icon: '⚖️', label: `Juicios de Jehová`,    count: juicios.length || 30 },
@@ -270,8 +270,8 @@ export default function Especiales() {
       {tab === 'profecias' && (
         <div>
           {/* Filtro por libro AT */}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20, alignItems: 'center' }}>
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em' }}>LIBRO:</span>
+          <div className="chip-grid" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20, alignItems: 'center' }}>
+            <span className="chip-grid-label" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em' }}>LIBRO:</span>
             <Chip label="Todos" active={filtroLibro === 'todos'} color="var(--gold)" onClick={() => setFiltroLibro('todos')} />
             {librosProfecias.map(l => (
               <Chip key={l} label={l} active={filtroLibro === l} color="#FB923C" onClick={() => setFiltroLibro(l)} />
@@ -351,7 +351,7 @@ export default function Especiales() {
       {tab === 'juicios' && (
         <div>
           {/* Filtros por estado */}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
+          <div className="chip-grid" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
             <Chip label={`Todos (${juicios.length})`} active={filtroTipo === 'todos'} color="var(--gold)" onClick={() => setFiltroTipo('todos')} />
             <Chip label={`✅ Cumplidos (${countJuicios('cumplido')})`} active={filtroTipo === 'cumplido'} color="#34D399" onClick={() => setFiltroTipo('cumplido')} />
             <Chip label={`⏳ Pendientes (${countJuicios('por_cumplirse')})`} active={filtroTipo === 'por_cumplirse'} color="#F87171" onClick={() => setFiltroTipo('por_cumplirse')} />
@@ -421,7 +421,7 @@ export default function Especiales() {
       {tab === 'jesus' && (
         <div>
           {/* Filtros */}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div className="chip-grid" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
             <Chip label={`Todos (${palabras.length})`} active={filtroTipo === 'todos'} color="var(--gold)" onClick={() => setFiltroTipo('todos')} />
             {Object.entries(TIPO_JESUS).map(([key, val]) => (
               <Chip key={key} label={`${val.icon} ${val.label} (${countPalabras(key)})`} active={filtroTipo === key} color={val.color} onClick={() => setFiltroTipo(key)} />
@@ -429,8 +429,8 @@ export default function Especiales() {
           </div>
 
           {/* Filtro libro */}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20, alignItems: 'center' }}>
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em' }}>LIBRO:</span>
+          <div className="chip-grid" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20, alignItems: 'center' }}>
+            <span className="chip-grid-label" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em' }}>LIBRO:</span>
             <Chip label="Todos" active={filtroLibro === 'todos'} color="var(--gold)" onClick={() => setFiltroLibro('todos')} />
             {librosPalabras.map(l => (
               <Chip key={l} label={l} active={filtroLibro === l} color="#E07070" onClick={() => setFiltroLibro(l)} />

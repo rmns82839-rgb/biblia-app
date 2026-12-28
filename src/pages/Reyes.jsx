@@ -167,7 +167,7 @@ export default function Reyes() {
       </div>
 
       {/* Controles */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16, alignItems: 'center' }}>
+      <div className="reyes-controls" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16, alignItems: 'center' }}>
         <input
           style={{ background: 'var(--surface2)', border: '1px solid var(--border2)', color: 'var(--text)', fontFamily: 'var(--sans)', fontSize: 13, padding: '8px 14px', borderRadius: 'var(--radius)', outline: 'none', minWidth: 160 }}
           placeholder="Buscar rey..."
@@ -182,7 +182,7 @@ export default function Reyes() {
             color: filtroEval === e ? (CE[e] || 'var(--gold)') : 'var(--text-muted)', cursor: 'pointer',
           }}>{e === 'todos' ? 'Todos' : `${IE[e]} ${e}`}</button>
         ))}
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
+        <div className="reyes-views" style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
           {[{ k:'paralelo', l:'⚖️ Paralelo' }, { k:'lista', l:'☰ Lista' }, { k:'timeline', l:'📅 Timeline' }].map(v => (
             <button key={v.k} onClick={() => setVista(v.k)} style={{
               fontFamily: 'var(--mono)', fontSize: 10, padding: '6px 12px', borderRadius: 4,
@@ -281,12 +281,12 @@ export default function Reyes() {
               <div key={r.id} style={{ display: 'flex', alignItems: 'center', marginBottom: 3 }}>
                 <div
                   title={`${r.nombre} — ${r.inicio_ac} al ${r.fin_ac} a.C. · ${r.anos_reinado} años · ${r.evaluacion}${r.profeta_contemporaneo ? ' · Profeta: ' + r.profeta_contemporaneo : ''}`}
-                  style={{ marginLeft: `${ini}%`, width: `${ancho}%`, minWidth: 40, height: 28, background: `${ec}25`, border: `1px solid ${ec}50`, borderLeft: `3px solid ${ec}`, borderRadius: 3, display: 'flex', alignItems: 'center', padding: '0 6px', overflow: 'hidden', cursor: 'pointer' }}
+                  className="rey-tl-bar" style={{ '--ml': `${ini}%`, width: `${ancho}%`, minWidth: 40, height: 28, background: `${ec}25`, border: `1px solid ${ec}50`, borderLeft: `3px solid ${ec}`, borderRadius: 3, display: 'flex', alignItems: 'center', padding: '0 6px', overflow: 'hidden', cursor: 'pointer' }}
                   onClick={() => navigate(`/leer/${r.libro_id}/${r.cap_num}`)}
                 >
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: ec, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.nombre}</span>
+                  <span className="rey-tl-name" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: ec, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.nombre}<small className="rey-tl-year">{r.inicio_ac}–{r.fin_ac}</small></span>
                 </div>
-                <span style={{ fontFamily: 'var(--mono)', fontSize: 8, color: 'var(--text-muted)', marginLeft: 6, whiteSpace: 'nowrap' }}>{r.inicio_ac}</span>
+                <span className="rey-tl-out" style={{ fontFamily: 'var(--mono)', fontSize: 8, color: 'var(--text-muted)', marginLeft: 6, whiteSpace: 'nowrap' }}>{r.inicio_ac}</span>
               </div>
             )
           })}
@@ -306,12 +306,12 @@ export default function Reyes() {
               <div key={r.id} style={{ display: 'flex', alignItems: 'center', marginBottom: 3 }}>
                 <div
                   title={`${r.nombre} — ${r.inicio_ac} al ${r.fin_ac} a.C. · ${r.anos_reinado} años · ${r.evaluacion}${r.profeta_contemporaneo ? ' · Profeta: ' + r.profeta_contemporaneo : ''}`}
-                  style={{ marginLeft: `${ini}%`, width: `${ancho}%`, minWidth: 40, height: 28, background: `${ec}25`, border: `1px solid ${ec}50`, borderLeft: `3px solid ${ec}`, borderRadius: 3, display: 'flex', alignItems: 'center', padding: '0 6px', overflow: 'hidden', cursor: 'pointer' }}
+                  className="rey-tl-bar" style={{ '--ml': `${ini}%`, width: `${ancho}%`, minWidth: 40, height: 28, background: `${ec}25`, border: `1px solid ${ec}50`, borderLeft: `3px solid ${ec}`, borderRadius: 3, display: 'flex', alignItems: 'center', padding: '0 6px', overflow: 'hidden', cursor: 'pointer' }}
                   onClick={() => navigate(`/leer/${r.libro_id}/${r.cap_num}`)}
                 >
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: ec, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.nombre}</span>
+                  <span className="rey-tl-name" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: ec, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.nombre}<small className="rey-tl-year">{r.inicio_ac}–{r.fin_ac}</small></span>
                 </div>
-                <span style={{ fontFamily: 'var(--mono)', fontSize: 8, color: 'var(--text-muted)', marginLeft: 6, whiteSpace: 'nowrap' }}>{r.inicio_ac}</span>
+                <span className="rey-tl-out" style={{ fontFamily: 'var(--mono)', fontSize: 8, color: 'var(--text-muted)', marginLeft: 6, whiteSpace: 'nowrap' }}>{r.inicio_ac}</span>
               </div>
             )
           })}

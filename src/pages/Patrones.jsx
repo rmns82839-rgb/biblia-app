@@ -275,7 +275,7 @@ export default function Patrones() {
       </div>
 
       {/* ─── TABS ─── */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 28, background: 'var(--surface2)', padding: 4, borderRadius: 6, width: 'fit-content' }}>
+      <div className="tabs-eq" style={{ display: 'flex', gap: 4, marginBottom: 28, background: 'var(--surface2)', padding: 4, borderRadius: 6, width: 'fit-content' }}>
         {[
           { key: 'frecuencia', label: '🔍 Frecuencia de palabras' },
           { key: 'nube',       label: '☁️ Nube de palabras' },
@@ -303,7 +303,7 @@ export default function Patrones() {
       {vistaActiva === 'frecuencia' && (
         <div>
           {/* Búsqueda */}
-          <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
+          <form className="form-row" onSubmit={handleSubmit} style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
             <input
               className="search-input-lg"
               type="text"
@@ -319,8 +319,8 @@ export default function Patrones() {
           </form>
 
           {/* Palabras sugeridas */}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em', alignSelf: 'center' }}>SUGERIDAS:</span>
+          <div className="chip-grid" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
+            <span className="chip-grid-label" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em', alignSelf: 'center' }}>SUGERIDAS:</span>
             {['Jehová', 'amor', 'gracia', 'gloria', 'sangre', 'pecado', 'salvación', 'vida', 'muerte', 'ángel', 'profeta', 'tierra', 'cielo', 'rey', 'pueblo'].map(s => (
               <button
                 key={s}

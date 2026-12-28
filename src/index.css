@@ -807,3 +807,49 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .home { overflow-x: clip; max-width: 100%; }
 .home::before { width: min(600px, 100%); }
 .app, .content { max-width: 100%; min-width: 0; }
+
+/* Timeline de Reyes: la barra nunca se sale de la pantalla y el nombre se lee completo */
+.rey-tl-bar { margin-left: min(var(--ml, 0%), calc(100% - 110px)); }
+.rey-tl-year { display: none; }
+.rey-tl-row-wrap { overflow: hidden; }
+
+/* ═══ MÓVIL: simetría de chips, pestañas, formularios y barras ═══ */
+@media (max-width: 768px) {
+  /* Chips en cuadrícula de 3 columnas iguales */
+  .chip-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px !important; align-items: stretch !important; }
+  .chip-grid > button { width: 100%; min-width: 0; padding: 8px 4px !important; font-size: 10px !important; text-align: center; white-space: normal; line-height: 1.25; border-radius: 12px !important; display: flex; align-items: center; justify-content: center; }
+  .chip-grid > .chip-grid-label { grid-column: 1 / -1; }
+
+  /* Pestañas principales: columnas iguales */
+  .tabs-eq { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); width: 100% !important; }
+  .tabs-eq > button { min-width: 0 !important; width: 100%; padding: 10px 4px !important; flex-direction: column; text-align: center; line-height: 1.3; white-space: normal; gap: 4px !important; }
+
+  /* Formulario de búsqueda: nada se sale por la derecha */
+  .form-row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 8px !important; }
+  .form-row input { min-width: 0; width: 100%; }
+
+  /* Lector: opciones de resaltado 3x2 */
+  .reader-opts { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px !important; }
+  .reader-opts > button { width: 100%; min-width: 0; padding: 8px 4px !important; text-align: center; white-space: nowrap; }
+  .reader-opts-div { display: none; }
+
+  /* Barra de estadísticas del lector: 4 columnas iguales, sin cortes */
+  .stats-bar { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: hidden !important; padding: 8px 6px !important; }
+  .stats-bar .stat-divider { display: none; }
+  .stats-bar > :nth-child(n+8) { display: none; }
+  .stats-bar .stat-item { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; padding: 0 2px; }
+
+  /* Reyes: controles simétricos */
+  .reyes-controls { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px !important; }
+  .reyes-controls > input { grid-column: 1 / -1; min-width: 0 !important; width: 100%; }
+  .reyes-controls > button { width: 100%; min-width: 0; padding: 8px 2px !important; font-size: 10px !important; text-align: center; }
+  .reyes-views { grid-column: 1 / -1; margin-left: 0 !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px !important; }
+  .reyes-views > button { width: 100%; padding: 8px 2px !important; font-size: 10px !important; text-align: center; }
+
+  /* Timeline de Reyes en móvil: nombre completo (sin "…") y años dentro de la barra */
+  .rey-tl-bar { height: auto !important; min-height: 38px; min-width: 110px !important; max-width: calc(100% - var(--ml, 0%)); padding: 4px 6px !important; }
+  .rey-tl-bar { max-width: none; }
+  .rey-tl-name { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3; font-size: 10px !important; }
+  .rey-tl-year { display: block; font-size: 8px; opacity: .75; }
+  .rey-tl-out { display: none; }
+}
