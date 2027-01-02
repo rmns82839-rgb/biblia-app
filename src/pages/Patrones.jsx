@@ -205,6 +205,7 @@ export default function Patrones() {
   const [limiteVers, setLimiteVers]     = useState(100)
   const [libroSel, setLibroSel]         = useState(null)
   const [cargandoMas, setCargandoMas]   = useState(false)
+  const [sugAbiertas, setSugAbiertas]   = useState(true)
   const [seccion, setSeccion]           = useState('libros')  // 'libros' | 'mapa' | 'pasajes'
   const [params] = useSearchParams()
 
@@ -229,6 +230,7 @@ export default function Patrones() {
     setLibroFiltro(null)
     setLibroSel(null)
     setSeccion('libros')
+    setSugAbiertas(false)
     setVersiculos([])
     setLimiteVers(100)
     try {
@@ -342,67 +344,41 @@ export default function Patrones() {
       {/* ══════════════════════════════════════════════════════ */}
       {vistaActiva === 'frecuencia' && (
         <div>
-          {/* Búsqueda */}
-          <form className="form-row" onSubmit={handleSubmit} style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
-            <input
-              className="search-input-lg"
-              type="text"
-              placeholder='Ej: amor, Jehová, gracia, sangre, gloria...'
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              autoFocus
-              style={{ flex: 1 }}
-            />
-            <button className="btn-primary" type="submit" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
-              Analizar
-            </button>
-          </form>
-
-          {/* Palabras sugeridas */}
-          <div className="chip-grid" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
-            <span className="chip-grid-label" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em', alignSelf: 'center' }}>SUGERIDAS:</span>
-            {['Jehová', 'amor', 'gracia', 'gloria', 'sangre', 'pecado', 'salvación', 'vida', 'muerte', 'ángel', 'profeta', 'tierra', 'cielo', 'rey', 'pueblo'].map(s => (
-              <button
-                key={s}
-                onClick={() => { setInput(s); buscarFrecuencia(s) }}
-                style={{
-                  fontFamily: 'var(--crimson)', fontSize: 15,
-                  color: 'var(--text-muted)', background: 'none',
-                  border: '1px solid var(--border)', borderRadius: 4,
-                  padding: '3px 10px', cursor: 'pointer',
-                  transition: 'all 0.15s',
-                }}
-                onMouseEnter={e => { e.target.style.color = 'var(--gold)'; e.target.style.borderColor = 'var(--gold)' }}
-                onMouseLeave={e => { e.target.style.color = 'var(--text-muted)'; e.target.style.borderColor = 'var(--border)' }}
-              >
-                {s}
+          {/* Barra fija: buscador + sugeridas desplegables + secciones */}
+          <div className="pat-sticky">
+            <form className="form-row" onSubmit={handleSubmit} style={{ display: 'flex', gap: 10 }}>
+              <input
+                className="search-input-lg"
+                type="text"
+                placeholder="Ej: amor, Jehová, veinticuatro…"
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                style={{ flex: 1 }}
+              />
+              <button className="btn-primary" type="submit" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
+                Analizar
               </button>
-            ))}
-          </div>
+            </form>
 
-          {loadingFrec && (
-            <div className="loading"><div className="loading-dot"/><div className="loading-dot"/><div className="loading-dot"/></div>
-          )}
-
-          {!loadingFrec && termino && frecuencias.length > 0 && (
-            <>
-              {/* Stats resumen */}
-              <div style={{ display: 'flex', gap: 20, marginBottom: 24, flexWrap: 'wrap' }}>
-                {[
-                  { label: 'Ocurrencias totales', valor: totalOcurrencias.toLocaleString('es-CO'), color: 'var(--gold)' },
-                  { label: 'Libros donde aparece', valor: `${librosConPalabra} / 66`, color: 'var(--green-light)' },
-                  { label: 'Libro con más ocurrencias', valor: frecuencias[0]?.libro || '-', color: '#A78BFA' },
-                  { label: 'Máximo en un libro', valor: maxConteo.toLocaleString('es-CO'), color: '#FB923C' },
-                ].map(s => (
-                  <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 16px', minWidth: 140 }}>
-                    <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
-                    <div style={{ fontFamily: 'var(--crimson)', fontSize: 22, color: s.color, lineHeight: 1 }}>{s.valor}</div>
-                  </div>
+            <button type="button" className="pat-sug-toggle" onClick={() => setSugAbiertas(v => !v)}>
+              <span>💡 Palabras sugeridas</span><span>{sugAbiertas ? '▴' : '▾'}</span>
+            </button>
+            {sugAbiertas && (
+              <div className="pat-sug-grid">
+                {['Jehová', 'amor', 'gracia', 'gloria', 'sangre', 'pecado', 'salvación', 'vida', 'muerte', 'ángel', 'profeta', 'tierra', 'cielo', 'rey', 'pueblo'].map(s => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => { setInput(s); buscarFrecuencia(s) }}
+                  >
+                    {s}
+                  </button>
                 ))}
               </div>
+            )}
 
-              {/* Secciones */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 16 }}>
+            {!loadingFrec && termino && frecuencias.length > 0 && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 8 }}>
                 {[
                   { key: 'libros',  label: '📊 Por libro' },
                   { key: 'mapa',    label: '🔥 Mapa de calor' },
@@ -422,6 +398,30 @@ export default function Patrones() {
                   >
                     {t.label}
                   </button>
+                ))}
+              </div>
+
+            )}
+          </div>
+
+          {loadingFrec && (
+            <div className="loading"><div className="loading-dot"/><div className="loading-dot"/><div className="loading-dot"/></div>
+          )}
+
+          {!loadingFrec && termino && frecuencias.length > 0 && (
+            <>
+              {/* Stats resumen */}
+              <div className="pat-stats" style={{ display: 'flex', gap: 20, marginBottom: 16, flexWrap: 'wrap' }}>
+                {[
+                  { label: 'Ocurrencias totales', valor: totalOcurrencias.toLocaleString('es-CO'), color: 'var(--gold)' },
+                  { label: 'Libros donde aparece', valor: `${librosConPalabra} / 66`, color: 'var(--green-light)' },
+                  { label: 'Libro con más ocurrencias', valor: frecuencias[0]?.libro || '-', color: '#A78BFA' },
+                  { label: 'Máximo en un libro', valor: maxConteo.toLocaleString('es-CO'), color: '#FB923C' },
+                ].map(s => (
+                  <div key={s.label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 16px', minWidth: 140 }}>
+                    <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
+                    <div style={{ fontFamily: 'var(--crimson)', fontSize: 22, color: s.color, lineHeight: 1 }}>{s.valor}</div>
+                  </div>
                 ))}
               </div>
 
