@@ -614,14 +614,19 @@ body::before {
   /* Chapter nav — scroll horizontal en móvil */
   .chapter-nav {
     padding: 8px 12px;
-    gap: 5px;
-    overflow-x: auto;
+    gap: 8px;
+    overflow: hidden;
     flex-wrap: nowrap;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
     top: 52px;
   }
-  .chapter-nav::-webkit-scrollbar { display: none; }
+  .cn-caps {
+    flex: 1; min-width: 0;
+    display: flex; flex-wrap: nowrap; gap: 5px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .cn-caps::-webkit-scrollbar { display: none; }
   .chapter-nav-title {
     font-size: 15px;
     white-space: nowrap;
@@ -918,3 +923,17 @@ body { max-width: 100%; }
 .chips-grid > * { width: 100%; min-width: 0; box-sizing: border-box; text-align: center; white-space: normal; line-height: 1.25; display: flex; align-items: center; justify-content: center; }
 .chips-grid > input { grid-column: 1 / -1; justify-content: flex-start; text-align: left; }
 @media (min-width: 640px) { .chips-grid { grid-template-columns: repeat(4, 1fr); } .chips-grid > input { grid-column: span 2; } }
+
+/* Barra de capítulos: bloque fijo (libro) + carrusel de capítulos */
+.cn-fijo { display: flex; align-items: center; gap: 4px; flex-shrink: 0; max-width: 46%; }
+.cn-fijo .chapter-nav-title { margin-right: 0; min-width: 58px; text-align: center; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; }
+.cn-libro-btn {
+  width: 26px; height: 32px; flex-shrink: 0;
+  background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--gold); font-size: 18px; line-height: 1; border-radius: 4px; cursor: pointer;
+}
+.cn-libro-btn:disabled { opacity: .3; cursor: default; }
+@media (min-width: 769px) {
+  .chapter-nav { flex-wrap: nowrap; align-items: flex-start; }
+  .cn-caps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; min-width: 0; }
+}

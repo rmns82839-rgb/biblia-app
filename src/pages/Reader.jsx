@@ -103,6 +103,23 @@ export default function Reader() {
     numeros: true, profecias: true,
   })
   const verseRefs = useRef({})
+  const capsRef = useRef(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  // Al bajar, la barra fija muestra la abreviatura y el capítulo (ej. «Gn 1»)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 220)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Centrar el capítulo activo en el carrusel
+  useEffect(() => {
+    const box = capsRef.current
+    const act = box && box.querySelector('.cap-btn.active')
+    if (act) box.scrollTo({ left: act.offsetLeft - box.clientWidth / 2 + act.clientWidth / 2, behavior: 'smooth' })
+  }, [capActual, capitulos])
 
   // Cargar libro
   useEffect(() => {
@@ -224,16 +241,28 @@ export default function Reader() {
     <div className="reader">
       {/* ─── CHAPTER NAV ─── */}
       <nav className="chapter-nav">
-        <span className="chapter-nav-title">{libro.nombre}</span>
-        {capitulos.map(cap => (
-          <button
-            key={cap.id}
-            className={`cap-btn ${capActual?.numero === cap.numero ? 'active' : ''}`}
-            onClick={() => irCapitulo(cap.numero)}
-          >
-            {cap.numero}
-          </button>
-        ))}
+        <div className="cn-fijo">
+          <button className="cn-libro-btn" aria-label="Libro anterior"
+            disabled={parseInt(libroId) <= 1}
+            onClick={() => navigate(`/leer/${parseInt(libroId) - 1}/1`)}>‹</button>
+          <span className="chapter-nav-title">
+            {scrolled ? `${libro.abreviatura} ${capActual?.numero ?? ''}` : libro.nombre}
+          </span>
+          <button className="cn-libro-btn" aria-label="Libro siguiente"
+            disabled={parseInt(libroId) >= 66}
+            onClick={() => navigate(`/leer/${parseInt(libroId) + 1}/1`)}>›</button>
+        </div>
+        <div className="cn-caps" ref={capsRef}>
+          {capitulos.map(cap => (
+            <button
+              key={cap.id}
+              className={`cap-btn ${capActual?.numero === cap.numero ? 'active' : ''}`}
+              onClick={() => irCapitulo(cap.numero)}
+            >
+              {cap.numero}
+            </button>
+          ))}
+        </div>
       </nav>
 
       {/* ─── BOOK INFO ─── */}
