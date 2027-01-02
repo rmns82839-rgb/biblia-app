@@ -205,6 +205,7 @@ export default function Patrones() {
   const [limiteVers, setLimiteVers]     = useState(100)
   const [libroSel, setLibroSel]         = useState(null)
   const [cargandoMas, setCargandoMas]   = useState(false)
+  const [seccion, setSeccion]           = useState('libros')  // 'libros' | 'mapa' | 'pasajes'
   const [params] = useSearchParams()
 
   // Vista nube
@@ -227,6 +228,7 @@ export default function Patrones() {
     setCapitulosData([])
     setLibroFiltro(null)
     setLibroSel(null)
+    setSeccion('libros')
     setVersiculos([])
     setLimiteVers(100)
     try {
@@ -399,8 +401,32 @@ export default function Patrones() {
                 ))}
               </div>
 
+              {/* Secciones */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 16 }}>
+                {[
+                  { key: 'libros',  label: '📊 Por libro' },
+                  { key: 'mapa',    label: '🔥 Mapa de calor' },
+                  { key: 'pasajes', label: '📖 Pasajes' },
+                ].map(t => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setSeccion(t.key)}
+                    style={{
+                      fontFamily: 'var(--mono)', fontSize: 11, padding: '10px 4px', borderRadius: 6, minWidth: 0,
+                      border: `1px solid ${seccion === t.key ? 'var(--gold)' : 'var(--border2)'}`,
+                      background: seccion === t.key ? 'var(--gold-glow)' : 'none',
+                      color: seccion === t.key ? 'var(--gold)' : 'var(--text-muted)',
+                      cursor: 'pointer', lineHeight: 1.3, textAlign: 'center',
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
               {/* Filtros AT / NT */}
-              <div style={{ display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center' }}>
+              {seccion !== 'mapa' && <div style={{ display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center' }}>
                 <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--text-muted)', letterSpacing: '0.1em' }}>FILTRAR:</span>
                 {[
                   { label: 'Toda la Biblia', val: null },
@@ -421,36 +447,36 @@ export default function Patrones() {
                     {f.label}
                   </button>
                 ))}
-              </div>
+              </div>}
 
               {/* Gráfico de barras — AT */}
-              {(libroFiltro === null || libroFiltro === 'AT') && frecsAT.length > 0 && (
+              {seccion === 'libros' && (libroFiltro === null || libroFiltro === 'AT') && frecsAT.length > 0 && (
                 <div style={{ marginBottom: 24 }}>
                   <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: COLOR_AT, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ width: 8, height: 8, borderRadius: '50%', background: COLOR_AT, display: 'inline-block' }}/>
                     Antiguo Testamento — {frecsAT.reduce((a,f)=>a+Number(f.conteo),0).toLocaleString('es-CO')} ocurrencias
                   </div>
                   {frecsAT.map(f => (
-                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => setLibroSel(libroSel === f.abreviatura ? null : f.abreviatura)} />
+                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => { setLibroSel(f.abreviatura); setSeccion('pasajes') }} />
                   ))}
                 </div>
               )}
 
               {/* Gráfico de barras — NT */}
-              {(libroFiltro === null || libroFiltro === 'NT') && frecsNT.length > 0 && (
+              {seccion === 'libros' && (libroFiltro === null || libroFiltro === 'NT') && frecsNT.length > 0 && (
                 <div style={{ marginBottom: 24 }}>
                   <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: COLOR_NT, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ width: 8, height: 8, borderRadius: '50%', background: COLOR_NT, display: 'inline-block' }}/>
                     Nuevo Testamento — {frecsNT.reduce((a,f)=>a+Number(f.conteo),0).toLocaleString('es-CO')} ocurrencias
                   </div>
                   {frecsNT.map(f => (
-                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => setLibroSel(libroSel === f.abreviatura ? null : f.abreviatura)} />
+                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => { setLibroSel(f.abreviatura); setSeccion('pasajes') }} />
                   ))}
                 </div>
               )}
 
               {/* Mapa de calor por capítulos */}
-              {capitulosData.length > 0 && (
+              {seccion === 'mapa' && capitulosData.length > 0 && (
                 <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px 20px', marginTop: 8 }}>
                   <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--gold)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>
                     Mapa de calor — distribución por capítulos
@@ -461,7 +487,7 @@ export default function Patrones() {
             </>
           )}
 
-          {!loadingFrec && termino && versiculos.length > 0 && (() => {
+          {!loadingFrec && termino && seccion === 'pasajes' && versiculos.length > 0 && (() => {
             const lista = versiculos.filter(v =>
               (!libroFiltro || (libroFiltro === 'AT' ? v.testamento === 'Antiguo' : v.testamento !== 'Antiguo')) &&
               (!libroSel || v.abreviatura === libroSel))
@@ -472,7 +498,7 @@ export default function Patrones() {
                   Pasajes donde aparece «{termino}»
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.5 }}>
-                  {libroSel ? `Solo ${libroSel}` : libroFiltro ? `Solo ${libroFiltro}` : 'Toda la Biblia'} · {lista.length} pasajes mostrados · toca una barra para ver solo ese libro
+                  {libroSel ? `Solo ${libroSel}` : libroFiltro ? `Solo ${libroFiltro}` : 'Toda la Biblia'} · {lista.length} pasajes mostrados · toca una barra en «Por libro» para ver solo ese libro
                   {libroSel && <button type="button" onClick={() => setLibroSel(null)} style={{ marginLeft: 8, fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--gold)', background: 'none', border: '1px solid var(--gold)', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' }}>Ver todos ✕</button>}
                 </div>
                 {lista.map(v => (
