@@ -184,3 +184,39 @@ export async function getPalabraEnLibros(palabra) {
     ORDER BY l.orden, c.numero
   `
 }
+
+// ─── PASAJES DONDE APARECE UNA PALABRA (palabra exacta) ──────
+const escaparRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const patronPalabra = (t) => `\\m${escaparRegex(t.trim())}\\M`
+
+export async function getVersiculosConPalabra(palabra, limite = 100) {
+  const pat = patronPalabra(palabra)
+  return await sql`
+    SELECT v.id, v.numero, v.texto,
+           l.id AS libro_id, l.nombre AS libro, l.abreviatura, l.testamento, l.orden,
+           c.numero AS capitulo,
+           l.abreviatura || ' ' || c.numero || ':' || v.numero AS referencia
+    FROM versiculos v
+    JOIN capitulos c ON v.capitulo_id = c.id
+    JOIN libros l    ON v.libro_id = l.id
+    WHERE v.texto ~* ${pat}
+    ORDER BY l.orden, c.numero, v.numero
+    LIMIT ${limite}
+  `
+}
+
+// Respaldo cuando la palabra no está en la tabla de frecuencias: cuenta directo en el texto
+export async function getConteoExactoPorCapitulo(palabra) {
+  const pat = patronPalabra(palabra)
+  return await sql`
+    SELECT l.nombre AS libro, l.abreviatura, l.orden, l.testamento, l.categoria,
+           c.numero AS capitulo,
+           SUM((SELECT COUNT(*) FROM regexp_matches(v.texto, ${pat}, 'gi'))) AS conteo
+    FROM versiculos v
+    JOIN capitulos c ON v.capitulo_id = c.id
+    JOIN libros l    ON v.libro_id = l.id
+    WHERE v.texto ~* ${pat}
+    GROUP BY l.nombre, l.abreviatura, l.orden, l.testamento, l.categoria, c.numero
+    ORDER BY l.orden, c.numero
+  `
+}

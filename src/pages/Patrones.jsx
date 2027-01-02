@@ -1,5 +1,14 @@
 import { useEffect, useState, useRef } from 'react'
-import { getFrecuenciaPalabra, getTopPalabrasLibro, getTopPalabrasTestamento, getLibros } from '../lib/db.js'
+import { Link, useSearchParams } from 'react-router-dom'
+import { getFrecuenciaPalabra, getPalabraEnLibros, getTopPalabrasLibro, getTopPalabrasTestamento, getLibros, getVersiculosConPalabra, getConteoExactoPorCapitulo } from '../lib/db.js'
+
+const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function Resaltar({ texto, palabra }) {
+  let partes
+  try { partes = texto.split(new RegExp('(?<![\\p{L}])(' + escRe(palabra) + ')(?![\\p{L}])', 'giu')) } catch { return texto }
+  return partes.map((p, i) => i % 2 === 1 ? <mark key={i} style={{ background: 'rgba(201,168,76,0.3)', color: 'var(--gold)', borderRadius: 3, padding: '0 2px' }}>{p}</mark> : p)
+}
+
 
 // ─── COLORES POR TESTAMENTO / CATEGORÍA ─────────────────────
 const COLORES_CAT = {
@@ -192,6 +201,11 @@ export default function Patrones() {
   const [capitulosData, setCapitulosData] = useState([])
   const [loadingFrec, setLoadingFrec]   = useState(false)
   const [libroFiltro, setLibroFiltro]   = useState(null)
+  const [versiculos, setVersiculos]     = useState([])
+  const [limiteVers, setLimiteVers]     = useState(100)
+  const [libroSel, setLibroSel]         = useState(null)
+  const [cargandoMas, setCargandoMas]   = useState(false)
+  const [params] = useSearchParams()
 
   // Vista nube
   const [libroNube, setLibroNube]       = useState('')
@@ -208,28 +222,52 @@ export default function Patrones() {
   async function buscarFrecuencia(t) {
     if (!t.trim()) return
     setTermino(t.trim())
+    setInput(t.trim())
     setLoadingFrec(true)
     setCapitulosData([])
     setLibroFiltro(null)
+    setLibroSel(null)
+    setVersiculos([])
+    setLimiteVers(100)
     try {
-      const [freq, caps] = await Promise.all([
+      const [freq, caps, vers] = await Promise.all([
         getFrecuenciaPalabra(t.trim()),
-        getPalabraEnLibros ? getPalabraEnLibros(t.trim()) : Promise.resolve([]),
+        getPalabraEnLibros(t.trim()),
+        getVersiculosConPalabra(t.trim(), 100),
       ])
-      setFrecuencias(freq)
-      setCapitulosData(caps || [])
+      setVersiculos(vers || [])
+      if (freq.length > 0) {
+        setFrecuencias(freq)
+        setCapitulosData(caps || [])
+      } else {
+        // No está en la tabla precalculada: se cuenta directo en el texto de la Biblia
+        const filas = await getConteoExactoPorCapitulo(t.trim())
+        const porLibro = {}
+        filas.forEach(f => {
+          const x = porLibro[f.abreviatura] || (porLibro[f.abreviatura] = { libro: f.libro, abreviatura: f.abreviatura, orden: f.orden, testamento: f.testamento, categoria: f.categoria, conteo: 0 })
+          x.conteo += Number(f.conteo)
+        })
+        setFrecuencias(Object.values(porLibro).sort((a, b) => b.conteo - a.conteo))
+        setCapitulosData(filas.map(f => ({ libro: f.libro, abreviatura: f.abreviatura, orden: f.orden, capitulo: f.capitulo, conteo: f.conteo })))
+      }
     } catch(e) {
       console.error(e)
     }
     setLoadingFrec(false)
   }
 
-  // Importar función adicional
-  const [getPalabraEnLibros, setGetPalabraEnLibros] = useState(null)
+  async function cargarMasVersiculos() {
+    const nuevo = limiteVers + 100
+    setCargandoMas(true)
+    try { setVersiculos(await getVersiculosConPalabra(termino, nuevo)); setLimiteVers(nuevo) } catch (e) { console.error(e) }
+    setCargandoMas(false)
+  }
+
+  // Llegar desde otro módulo: /patrones?q=veinticuatro
   useEffect(() => {
-    import('../lib/db.js').then(m => {
-      setGetPalabraEnLibros(() => m.getPalabraEnLibros)
-    })
+    const q = params.get('q')
+    if (q) buscarFrecuencia(q)
+    // eslint-disable-next-line
   }, [])
 
   function handleSubmit(e) {
@@ -393,7 +431,7 @@ export default function Patrones() {
                     Antiguo Testamento — {frecsAT.reduce((a,f)=>a+Number(f.conteo),0).toLocaleString('es-CO')} ocurrencias
                   </div>
                   {frecsAT.map(f => (
-                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => {}} />
+                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => setLibroSel(libroSel === f.abreviatura ? null : f.abreviatura)} />
                   ))}
                 </div>
               )}
@@ -406,7 +444,7 @@ export default function Patrones() {
                     Nuevo Testamento — {frecsNT.reduce((a,f)=>a+Number(f.conteo),0).toLocaleString('es-CO')} ocurrencias
                   </div>
                   {frecsNT.map(f => (
-                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => {}} />
+                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => setLibroSel(libroSel === f.abreviatura ? null : f.abreviatura)} />
                   ))}
                 </div>
               )}
@@ -422,6 +460,40 @@ export default function Patrones() {
               )}
             </>
           )}
+
+          {!loadingFrec && termino && versiculos.length > 0 && (() => {
+            const lista = versiculos.filter(v =>
+              (!libroFiltro || (libroFiltro === 'AT' ? v.testamento === 'Antiguo' : v.testamento !== 'Antiguo')) &&
+              (!libroSel || v.abreviatura === libroSel))
+            const hayMas = versiculos.length >= limiteVers
+            return (
+              <div style={{ marginTop: 24 }}>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--gold)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
+                  Pasajes donde aparece «{termino}»
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.5 }}>
+                  {libroSel ? `Solo ${libroSel}` : libroFiltro ? `Solo ${libroFiltro}` : 'Toda la Biblia'} · {lista.length} pasajes mostrados · toca una barra para ver solo ese libro
+                  {libroSel && <button type="button" onClick={() => setLibroSel(null)} style={{ marginLeft: 8, fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--gold)', background: 'none', border: '1px solid var(--gold)', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' }}>Ver todos ✕</button>}
+                </div>
+                {lista.map(v => (
+                  <div key={v.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 14px', marginBottom: 8 }}>
+                    <Link to={`/leer/${v.libro_id}/${v.capitulo}`} style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--gold)', textDecoration: 'underline', display: 'inline-block', marginBottom: 6 }}>
+                      {v.libro} {v.capitulo}:{v.numero} →
+                    </Link>
+                    <div style={{ fontFamily: 'var(--crimson)', fontSize: 16, lineHeight: 1.6, color: 'var(--text)' }}>
+                      <Resaltar texto={v.texto} palabra={termino} />
+                    </div>
+                  </div>
+                ))}
+                {lista.length === 0 && <div className="empty" style={{ padding: 20 }}>Ningún pasaje de esta selección entre los primeros cargados. Toca «Cargar más».</div>}
+                {hayMas && (
+                  <button type="button" className="btn-secondary" onClick={cargarMasVersiculos} disabled={cargandoMas} style={{ width: '100%', marginTop: 4 }}>
+                    {cargandoMas ? 'Cargando…' : 'Cargar 100 pasajes más'}
+                  </button>
+                )}
+              </div>
+            )
+          })()}
 
           {!loadingFrec && termino && frecuencias.length === 0 && (
             <div className="empty">

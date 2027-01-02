@@ -154,14 +154,14 @@ export default function Numerologia() {
 
                     {/* Apariciones del número en la Biblia */}
                     <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.06em', marginTop: 8 }}>
-                      Para ver todas las apariciones de este número, usa el{' '}
+                      Para ver todas las apariciones de este número, abre el{' '}
                       <span
-                        onClick={() => navigate('/patrones')}
+                        onClick={() => navigate(`/patrones?q=${encodeURIComponent(n.nombre.toLowerCase())}`)}
                         style={{ color, cursor: 'pointer', textDecoration: 'underline' }}
                       >
                         módulo de Patrones
                       </span>
-                      {' '}y busca "{n.nombre.toLowerCase()}".
+                      {' '}con «{n.nombre.toLowerCase()}» ya buscada.
                     </div>
                   </div>
                 )}
