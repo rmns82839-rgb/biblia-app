@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getLibro, getCapitulos, getVersiculos, getEspecialesPorCapitulo, getContadorEspeciales } from '../lib/db.js'
+import { getLibro, getCapitulos, getVersiculos, getEspecialesPorCapitulo, getContadorEspeciales, getPericopas } from '../lib/db.js'
 import { resaltarTexto } from '../lib/resaltador.js'
 
 const ESTILOS_RESALTADO = {
@@ -89,6 +89,7 @@ export default function Reader() {
   const [libro, setLibro]           = useState(null)
   const [capitulos, setCapitulos]   = useState([])
   const [versiculos, setVersiculos] = useState([])
+  const [pericopas, setPericopas] = useState({})
   const [capActual, setCapActual]   = useState(null)
   const [loading, setLoading]       = useState(true)
   const [highlighted, setHighlighted] = useState(null)
@@ -119,14 +120,19 @@ export default function Reader() {
     setCapActual(cap)
     setLoading(true)
     setEspeciales({})
+    setPericopas({})
     setContadores(null)
     setHighlighted(null)
     Promise.all([
       getVersiculos(cap.id),
       getEspecialesPorCapitulo(cap.id),
       getContadorEspeciales(cap.id),
-    ]).then(([vers, esp, cont]) => {
+      getPericopas(cap.libro_id ?? libroId, cap.numero),
+    ]).then(([vers, esp, cont, peri]) => {
       setVersiculos(vers)
+      const pm = {}
+      peri.forEach(x => { pm[x.versiculo] = x.titulo })
+      setPericopas(pm)
       const espMap = {}
       esp.forEach(e => { espMap[e.numero] = e })
       setEspeciales(espMap)
@@ -404,6 +410,7 @@ export default function Reader() {
             const isSel = highlighted === v.numero
             return (
               <div key={v.id}>
+                {pericopas[v.numero] && <h3 className="pericopa">{pericopas[v.numero]}</h3>}
                 <div
                   ref={el => verseRefs.current[v.numero] = el}
                   className={`verse ${isSel ? 'highlighted' : ''}`}

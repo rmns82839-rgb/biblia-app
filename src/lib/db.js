@@ -224,3 +224,17 @@ export async function getConteoExactoPorCapitulo(palabra) {
     ORDER BY l.orden, c.numero
   `
 }
+
+// ─── TÍTULOS DE SECCIÓN (perícopas) ──────────────────────────
+export async function getPericopas(libroId, capitulo) {
+  try {
+    return await sql`
+      SELECT versiculo, titulo
+      FROM pericopas
+      WHERE libro_id = ${libroId} AND capitulo = ${capitulo}
+      ORDER BY versiculo
+    `
+  } catch (e) {
+    return [] // la tabla aún no existe
+  }
+}
