@@ -36,24 +36,36 @@ async function buscarVersiculoTexto(termino, limite = 20) {
   `
 }
 
-const BORRADOR = 'bosquejo-borrador-offline'
+const COLA = 'bosquejos-pendientes-offline'
+const leerCola = () => { try { return JSON.parse(localStorage.getItem(COLA) || '[]') } catch { return [] } }
+const claveDe = (b) => String(b.id ?? b.titulo ?? '')
 
-// Sin internet: el bosquejo se guarda en el dispositivo y se sube solo al volver la conexión
-async function subirBorrador() {
+// Sin internet: los bosquejos se guardan en el dispositivo (uno por bosquejo, el último cambio)
+// y se suben solos al volver la conexión
+let subiendo = false
+async function subirPendientes() {
+  if (subiendo || navigator.onLine === false) return
+  subiendo = true
   try {
-    const crudo = localStorage.getItem(BORRADOR)
-    if (!crudo) return
-    await guardarBosquejo(JSON.parse(crudo))
+    for (const b of leerCola()) {
+      await guardarBosquejo(b)
+      localStorage.setItem(COLA, JSON.stringify(leerCola().filter(x => claveDe(x) !== claveDe(b))))
+    }
   } catch (e) { /* se reintenta en la próxima conexión */ }
+  subiendo = false
 }
-if (typeof window !== 'undefined') window.addEventListener('online', subirBorrador)
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', subirPendientes)
+  setTimeout(subirPendientes, 2000)
+}
 
 async function guardarBosquejo(bosquejo) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    localStorage.setItem(BORRADOR, JSON.stringify(bosquejo))
+    const cola = leerCola().filter(x => claveDe(x) !== claveDe(bosquejo))
+    cola.push(bosquejo)
+    localStorage.setItem(COLA, JSON.stringify(cola))
     return
   }
-  localStorage.removeItem(BORRADOR)
   try {
     await sql`
       INSERT INTO bosquejos (titulo, datos, updated_at)
