@@ -267,14 +267,24 @@ export default function Patrones() {
     setLibAbiertos(false)
     setLimiteVers(100)
     setCargandoMas(true)
-    try { setVersiculos(await getVersiculosConPalabra(termino, 100, abrev)) } catch (e) { console.error(e) }
+    try { setVersiculos(await getVersiculosConPalabra(termino, 100, abrev, libroFiltro)) } catch (e) { console.error(e) }
+    setCargandoMas(false)
+  }
+
+  async function cambiarFiltro(val) {
+    setLibroFiltro(val)
+    setLibroSel(null)
+    setLibAbiertos(false)
+    setLimiteVers(100)
+    setCargandoMas(true)
+    try { setVersiculos(await getVersiculosConPalabra(termino, 100, null, val)) } catch (e) { console.error(e) }
     setCargandoMas(false)
   }
 
   async function cargarMasVersiculos() {
     const nuevo = limiteVers + 100
     setCargandoMas(true)
-    try { setVersiculos(await getVersiculosConPalabra(termino, nuevo, libroSel)); setLimiteVers(nuevo) } catch (e) { console.error(e) }
+    try { setVersiculos(await getVersiculosConPalabra(termino, nuevo, libroSel, libroFiltro)); setLimiteVers(nuevo) } catch (e) { console.error(e) }
     setCargandoMas(false)
   }
 
@@ -446,7 +456,7 @@ export default function Patrones() {
                 ].map(f => (
                   <button
                     key={f.label}
-                    onClick={() => setLibroFiltro(f.val)}
+                    onClick={() => cambiarFiltro(f.val)}
                     style={{
                       fontFamily: 'var(--mono)', fontSize: 10, padding: '4px 12px',
                       borderRadius: 4, border: `1px solid ${libroFiltro === f.val ? 'var(--gold)' : 'var(--border2)'}`,
@@ -499,9 +509,7 @@ export default function Patrones() {
           )}
 
           {!loadingFrec && termino && seccion === 'pasajes' && versiculos.length > 0 && (() => {
-            const lista = versiculos.filter(v =>
-              (!libroFiltro || (libroFiltro === 'AT' ? v.testamento === 'Antiguo' : v.testamento !== 'Antiguo')) &&
-              (!libroSel || v.abreviatura === libroSel))
+            const lista = versiculos
             const hayMas = versiculos.length >= limiteVers
             return (
               <div style={{ marginTop: 24 }}>
@@ -537,7 +545,7 @@ export default function Patrones() {
                     </div>
                   </div>
                 ))}
-                {lista.length === 0 && <div className="empty" style={{ padding: 20 }}>Ningún pasaje de esta selección entre los primeros cargados. Toca «Cargar más».</div>}
+                {lista.length === 0 && <div className="empty" style={{ padding: 20 }}>No hay pasajes en esta selección.</div>}
                 {hayMas && (
                   <button type="button" className="btn-secondary" onClick={cargarMasVersiculos} disabled={cargandoMas} style={{ width: '100%', marginTop: 4 }}>
                     {cargandoMas ? 'Cargando…' : 'Cargar 100 pasajes más'}

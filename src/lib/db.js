@@ -189,22 +189,8 @@ export async function getPalabraEnLibros(palabra) {
 const escaparRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const patronPalabra = (t) => `\\m${escaparRegex(t.trim())}\\M`
 
-export async function getVersiculosConPalabra(palabra, limite = 100, abrev = null) {
+export async function getVersiculosConPalabra(palabra, limite = 100, abrev = null, test = null) {
   const pat = patronPalabra(palabra)
-  if (abrev) {
-    return await sql`
-      SELECT v.id, v.numero, v.texto,
-             l.id AS libro_id, l.nombre AS libro, l.abreviatura, l.testamento, l.orden,
-             c.numero AS capitulo,
-             l.abreviatura || ' ' || c.numero || ':' || v.numero AS referencia
-      FROM versiculos v
-      JOIN capitulos c ON v.capitulo_id = c.id
-      JOIN libros l    ON v.libro_id = l.id
-      WHERE l.abreviatura = ${abrev} AND v.texto ~* ${pat}
-      ORDER BY c.numero, v.numero
-      LIMIT ${limite}
-    `
-  }
   return await sql`
     SELECT v.id, v.numero, v.texto,
            l.id AS libro_id, l.nombre AS libro, l.abreviatura, l.testamento, l.orden,
@@ -214,6 +200,10 @@ export async function getVersiculosConPalabra(palabra, limite = 100, abrev = nul
     JOIN capitulos c ON v.capitulo_id = c.id
     JOIN libros l    ON v.libro_id = l.id
     WHERE v.texto ~* ${pat}
+      AND (${abrev}::text IS NULL OR l.abreviatura = ${abrev}::text)
+      AND (${test}::text IS NULL
+           OR (${test}::text = 'AT' AND l.testamento = 'Antiguo')
+           OR (${test}::text = 'NT' AND l.testamento <> 'Antiguo'))
     ORDER BY l.orden, c.numero, v.numero
     LIMIT ${limite}
   `
