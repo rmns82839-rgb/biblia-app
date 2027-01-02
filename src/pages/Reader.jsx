@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
-import { getLibro, getCapitulos, getVersiculos, getEspecialesPorCapitulo, getContadorEspeciales, getPericopas } from '../lib/db.js'
+import { getLibro, getCapitulos, getVersiculos, getEspecialesPorCapitulo, getContadorEspeciales, getPericopas, getLibros } from '../lib/db.js'
 import { resaltarTexto } from '../lib/resaltador.js'
 
 const ESTILOS_RESALTADO = {
@@ -104,6 +104,13 @@ export default function Reader() {
   })
   const verseRefs = useRef({})
   const capsRef = useRef(null)
+  const [selLibros, setSelLibros] = useState(false)
+  const [todosLibros, setTodosLibros] = useState([])
+  function abrirSelector() {
+    setSelLibros(true)
+    if (!todosLibros.length) getLibros().then(setTodosLibros).catch(console.error)
+  }
+  function irLibro(id) { setSelLibros(false); navigate(`/leer/${id}/1`) }
   const [scrolled, setScrolled] = useState(false)
 
   // Al bajar, la barra fija muestra la abreviatura y el capítulo (ej. «Gn 1»)
@@ -245,9 +252,9 @@ export default function Reader() {
           <button className="cn-libro-btn" aria-label="Libro anterior"
             disabled={parseInt(libroId) <= 1}
             onClick={() => navigate(`/leer/${parseInt(libroId) - 1}/1`)}>‹</button>
-          <span className="chapter-nav-title">
-            {scrolled ? `${libro.abreviatura} ${capActual?.numero ?? ''}` : libro.nombre}
-          </span>
+          <button className="chapter-nav-title cn-titulo-btn" onClick={abrirSelector} aria-label="Elegir libro">
+            {scrolled ? `${libro.abreviatura} ${capActual?.numero ?? ''}` : libro.nombre} ▾
+          </button>
           <button className="cn-libro-btn" aria-label="Libro siguiente"
             disabled={parseInt(libroId) >= 66}
             onClick={() => navigate(`/leer/${parseInt(libroId) + 1}/1`)}>›</button>
@@ -264,6 +271,30 @@ export default function Reader() {
           ))}
         </div>
       </nav>
+
+      {selLibros && (
+        <div className="sel-libros">
+          <div className="sel-libros-head">
+            <strong>Elegir libro</strong>
+            <button onClick={() => setSelLibros(false)} aria-label="Cerrar">✕</button>
+          </div>
+          <div className="sel-libros-body">
+            {[['Antiguo Testamento', l => l.testamento === 'Antiguo'], ['Nuevo Testamento', l => l.testamento !== 'Antiguo']].map(([tit, f]) => (
+              <div key={tit}>
+                <div className="sel-libros-tit">{tit}</div>
+                <div className="sel-libros-grid">
+                  {todosLibros.filter(f).map(l => (
+                    <button key={l.id} className={String(l.id) === String(libroId) ? 'activo' : ''} onClick={() => irLibro(l.id)}>
+                      {l.nombre}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {!todosLibros.length && <div className="loading"><div className="loading-dot"/><div className="loading-dot"/><div className="loading-dot"/></div>}
+          </div>
+        </div>
+      )}
 
       {/* ─── BOOK INFO ─── */}
       <div className="book-info">
