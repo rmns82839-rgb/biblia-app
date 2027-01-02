@@ -1,0 +1,77 @@
+-- Títulos de sección Génesis 13-50 (redacción propia). Ejecutar en Neon; se puede repetir.
+INSERT INTO pericopas (libro_id, capitulo, versiculo, titulo)
+SELECT l.id, d.cap, d.ver, d.titulo
+FROM libros l
+JOIN (VALUES
+  (13, 1, 'Abram regresa de Egipto'),
+  (13, 5, 'Abram y Lot se separan'),
+  (13, 14, 'Dios renueva la promesa a Abram'),
+  (14, 1, 'Abram rescata a Lot'),
+  (14, 18, 'Melquisedec bendice a Abram'),
+  (15, 1, 'El pacto de Dios con Abram'),
+  (16, 1, 'Agar e Ismael'),
+  (17, 1, 'El pacto de la circuncisión'),
+  (18, 1, 'Tres visitantes en Mamre'),
+  (18, 16, 'Abraham intercede por Sodoma'),
+  (19, 1, 'Destrucción de Sodoma y Gomorra'),
+  (19, 30, 'Lot y sus hijas'),
+  (20, 1, 'Abraham y Abimelec'),
+  (21, 1, 'Nace Isaac'),
+  (21, 8, 'Agar e Ismael son despedidos'),
+  (21, 22, 'Pacto entre Abraham y Abimelec'),
+  (22, 1, 'Dios prueba a Abraham'),
+  (23, 1, 'Muerte y sepultura de Sara'),
+  (24, 1, 'Una esposa para Isaac'),
+  (25, 1, 'Los hijos de Cetura'),
+  (25, 7, 'Muerte de Abraham'),
+  (25, 12, 'Los descendientes de Ismael'),
+  (25, 19, 'Nacen Esaú y Jacob'),
+  (25, 29, 'Esaú vende su primogenitura'),
+  (26, 1, 'Isaac en Gerar'),
+  (26, 26, 'Pacto entre Isaac y Abimelec'),
+  (27, 1, 'Jacob obtiene la bendición de Isaac'),
+  (27, 41, 'Esaú quiere matar a Jacob'),
+  (28, 1, 'Isaac envía a Jacob a Padan-aram'),
+  (28, 10, 'El sueño de Jacob en Bet-el'),
+  (29, 1, 'Jacob llega a Harán'),
+  (29, 31, 'Los hijos de Jacob'),
+  (30, 25, 'Los rebaños de Jacob'),
+  (31, 1, 'Jacob huye de Labán'),
+  (31, 43, 'Pacto entre Jacob y Labán'),
+  (32, 1, 'Jacob se prepara para encontrar a Esaú'),
+  (32, 22, 'Jacob lucha con Dios'),
+  (33, 1, 'Jacob y Esaú se reconcilian'),
+  (33, 18, 'Jacob en Siquem'),
+  (34, 1, 'Dina en Siquem'),
+  (35, 1, 'Jacob regresa a Bet-el'),
+  (35, 16, 'Muerte de Raquel'),
+  (35, 27, 'Muerte de Isaac'),
+  (36, 1, 'Los descendientes de Esaú'),
+  (37, 1, 'José, el hijo preferido'),
+  (37, 12, 'José es vendido por sus hermanos'),
+  (38, 1, 'Judá y Tamar'),
+  (39, 1, 'José en casa de Potifar'),
+  (40, 1, 'José interpreta los sueños de dos presos'),
+  (41, 1, 'Los sueños del faraón'),
+  (41, 37, 'José gobernador de Egipto'),
+  (42, 1, 'Los hermanos de José viajan a Egipto'),
+  (43, 1, 'Segundo viaje con Benjamín'),
+  (44, 1, 'La copa de plata'),
+  (45, 1, 'José se da a conocer a sus hermanos'),
+  (46, 1, 'Jacob se traslada a Egipto'),
+  (47, 1, 'Jacob ante el faraón'),
+  (47, 13, 'José y el hambre en Egipto'),
+  (48, 1, 'Jacob bendice a Efraín y Manasés'),
+  (49, 1, 'Las bendiciones de Jacob a sus hijos'),
+  (49, 29, 'Muerte de Jacob'),
+  (50, 1, 'Sepultura de Jacob'),
+  (50, 15, 'José perdona a sus hermanos'),
+  (50, 22, 'Muerte de José')
+) AS d(cap, ver, titulo) ON TRUE
+WHERE l.nombre = 'Génesis'
+ON CONFLICT (libro_id, capitulo, versiculo) DO UPDATE SET titulo = EXCLUDED.titulo;
+
+SELECT COUNT(*) AS filas
+FROM pericopas p JOIN libros l ON l.id = p.libro_id
+WHERE l.nombre = 'Génesis';
+-- Debe mostrar 94 filas
