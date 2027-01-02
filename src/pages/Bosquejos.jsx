@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { neon } from '@neondatabase/serverless'
+import { sql } from '../lib/sqlCache'
 
-const sql = neon(import.meta.env.VITE_DATABASE_URL)
 
 // ─── BUSCAR VERSÍCULO POR REFERENCIA ────────────────────────
 async function buscarReferencia(ref) {
@@ -37,7 +36,24 @@ async function buscarVersiculoTexto(termino, limite = 20) {
   `
 }
 
+const BORRADOR = 'bosquejo-borrador-offline'
+
+// Sin internet: el bosquejo se guarda en el dispositivo y se sube solo al volver la conexión
+async function subirBorrador() {
+  try {
+    const crudo = localStorage.getItem(BORRADOR)
+    if (!crudo) return
+    await guardarBosquejo(JSON.parse(crudo))
+  } catch (e) { /* se reintenta en la próxima conexión */ }
+}
+if (typeof window !== 'undefined') window.addEventListener('online', subirBorrador)
+
 async function guardarBosquejo(bosquejo) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    localStorage.setItem(BORRADOR, JSON.stringify(bosquejo))
+    return
+  }
+  localStorage.removeItem(BORRADOR)
   try {
     await sql`
       INSERT INTO bosquejos (titulo, datos, updated_at)

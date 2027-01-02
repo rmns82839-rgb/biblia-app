@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { neon } from '@neondatabase/serverless'
+import { sql } from '../lib/sqlCache'
 
-const sql = neon(import.meta.env.VITE_DATABASE_URL)
 
 // ─── QUERIES ─────────────────────────────────────────────────
 async function getProfecias() {

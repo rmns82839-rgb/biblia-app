@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getEstadisticasGlobales } from '../lib/db.js'
-import { neon } from '@neondatabase/serverless'
+import { sql } from '../lib/sqlCache'
+import DescargaOffline from '../components/DescargaOffline'
 
-const sql = neon(import.meta.env.VITE_DATABASE_URL)
 
 async function getContadoresGlobales() {
   const rows = await sql`
@@ -107,6 +107,8 @@ export default function Home() {
           </div>
         ))}
       </div>
+
+      <DescargaOffline />
 
       {/* ─── CTA BUTTONS ─── */}
       <div className="home-cta" style={{ justifyContent: 'center', width: '100%', marginBottom: 56 }}>

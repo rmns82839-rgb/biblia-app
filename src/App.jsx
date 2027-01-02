@@ -1,5 +1,6 @@
 import { Routes, Route, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useState } from 'react'
+import useOnline from './lib/useOnline'
 import Home        from './pages/Home.jsx'
 import Reader      from './pages/Reader.jsx'
 import Search      from './pages/Search.jsx'
@@ -16,6 +17,7 @@ import Sidebar     from './components/Sidebar.jsx'
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const navigate = useNavigate()
+  const online = useOnline()
   const location = useLocation()
 
   function handleSearch(e) {
@@ -28,6 +30,11 @@ export default function App() {
 
   return (
     <div className="app">
+      {!online && (
+        <div style={{ background: '#7c2d12', color: '#fff', fontFamily: 'var(--mono)', fontSize: 11, textAlign: 'center', padding: '6px 10px', lineHeight: 1.4 }}>
+          📴 Sin conexión · mostrando contenido guardado en el dispositivo
+        </div>
+      )}
       <header className="topbar">
         <NavLink to="/" className="topbar-logo">
           ✦ BibleApp <span>RV1960</span>
