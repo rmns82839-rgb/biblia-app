@@ -205,6 +205,7 @@ export default function Patrones() {
   const [limiteVers, setLimiteVers]     = useState(100)
   const [libroSel, setLibroSel]         = useState(null)
   const [cargandoMas, setCargandoMas]   = useState(false)
+  const [libAbiertos, setLibAbiertos]   = useState(false)
   const [sugAbiertas, setSugAbiertas]   = useState(true)
   const [seccion, setSeccion]           = useState('libros')  // 'libros' | 'mapa' | 'pasajes'
   const [params] = useSearchParams()
@@ -231,6 +232,7 @@ export default function Patrones() {
     setLibroSel(null)
     setSeccion('libros')
     setSugAbiertas(false)
+    setLibAbiertos(false)
     setVersiculos([])
     setLimiteVers(100)
     try {
@@ -260,10 +262,19 @@ export default function Patrones() {
     setLoadingFrec(false)
   }
 
+  async function seleccionarLibro(abrev) {
+    setLibroSel(abrev)
+    setLibAbiertos(false)
+    setLimiteVers(100)
+    setCargandoMas(true)
+    try { setVersiculos(await getVersiculosConPalabra(termino, 100, abrev)) } catch (e) { console.error(e) }
+    setCargandoMas(false)
+  }
+
   async function cargarMasVersiculos() {
     const nuevo = limiteVers + 100
     setCargandoMas(true)
-    try { setVersiculos(await getVersiculosConPalabra(termino, nuevo)); setLimiteVers(nuevo) } catch (e) { console.error(e) }
+    try { setVersiculos(await getVersiculosConPalabra(termino, nuevo, libroSel)); setLimiteVers(nuevo) } catch (e) { console.error(e) }
     setCargandoMas(false)
   }
 
@@ -457,7 +468,7 @@ export default function Patrones() {
                     Antiguo Testamento — {frecsAT.reduce((a,f)=>a+Number(f.conteo),0).toLocaleString('es-CO')} ocurrencias
                   </div>
                   {frecsAT.map(f => (
-                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => { setLibroSel(f.abreviatura); setSeccion('pasajes') }} />
+                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => { setSeccion('pasajes'); seleccionarLibro(f.abreviatura) }} />
                   ))}
                 </div>
               )}
@@ -470,7 +481,7 @@ export default function Patrones() {
                     Nuevo Testamento — {frecsNT.reduce((a,f)=>a+Number(f.conteo),0).toLocaleString('es-CO')} ocurrencias
                   </div>
                   {frecsNT.map(f => (
-                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => { setLibroSel(f.abreviatura); setSeccion('pasajes') }} />
+                    <BarraLibro key={f.abreviatura} libro={f} conteo={Number(f.conteo)} maxConteo={maxConteo} onClick={() => { setSeccion('pasajes'); seleccionarLibro(f.abreviatura) }} />
                   ))}
                 </div>
               )}
@@ -497,9 +508,24 @@ export default function Patrones() {
                 <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--gold)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
                   Pasajes donde aparece «{termino}»
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.5 }}>
-                  {libroSel ? `Solo ${libroSel}` : libroFiltro ? `Solo ${libroFiltro}` : 'Toda la Biblia'} · {lista.length} pasajes mostrados · toca una barra en «Por libro» para ver solo ese libro
-                  {libroSel && <button type="button" onClick={() => setLibroSel(null)} style={{ marginLeft: 8, fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--gold)', background: 'none', border: '1px solid var(--gold)', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' }}>Ver todos ✕</button>}
+                <button type="button" className="pat-sug-toggle" onClick={() => setLibAbiertos(v => !v)} style={{ marginTop: 0 }}>
+                  <span>📚 Libro: {libroSel ? (frecuencias.find(f => f.abreviatura === libroSel)?.libro || libroSel) : 'Todos'}</span><span>{libAbiertos ? '▴' : '▾'}</span>
+                </button>
+                {libAbiertos && (
+                  <div className="pat-sug-grid pat-libros-grid">
+                    <button type="button" className={!libroSel ? 'activo' : ''} onClick={() => seleccionarLibro(null)}>Todos</button>
+                    {[...frecuencias]
+                      .filter(f => !libroFiltro || (libroFiltro === 'AT' ? f.testamento === 'Antiguo' : f.testamento !== 'Antiguo'))
+                      .sort((x, y) => x.orden - y.orden)
+                      .map(f => (
+                        <button type="button" key={f.abreviatura} className={libroSel === f.abreviatura ? 'activo' : ''} onClick={() => seleccionarLibro(f.abreviatura)}>
+                          {f.abreviatura}<span className="n"> · {Number(f.conteo)}</span>
+                        </button>
+                    ))}
+                  </div>
+                )}
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', margin: '10px 0 12px', lineHeight: 1.5 }}>
+                  {libroSel ? `Solo ${libroSel}` : libroFiltro ? `Solo ${libroFiltro}` : 'Toda la Biblia'} · {lista.length} pasajes mostrados
                 </div>
                 {lista.map(v => (
                   <div key={v.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 14px', marginBottom: 8 }}>

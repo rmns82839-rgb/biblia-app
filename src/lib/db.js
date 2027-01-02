@@ -189,8 +189,22 @@ export async function getPalabraEnLibros(palabra) {
 const escaparRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const patronPalabra = (t) => `\\m${escaparRegex(t.trim())}\\M`
 
-export async function getVersiculosConPalabra(palabra, limite = 100) {
+export async function getVersiculosConPalabra(palabra, limite = 100, abrev = null) {
   const pat = patronPalabra(palabra)
+  if (abrev) {
+    return await sql`
+      SELECT v.id, v.numero, v.texto,
+             l.id AS libro_id, l.nombre AS libro, l.abreviatura, l.testamento, l.orden,
+             c.numero AS capitulo,
+             l.abreviatura || ' ' || c.numero || ':' || v.numero AS referencia
+      FROM versiculos v
+      JOIN capitulos c ON v.capitulo_id = c.id
+      JOIN libros l    ON v.libro_id = l.id
+      WHERE l.abreviatura = ${abrev} AND v.texto ~* ${pat}
+      ORDER BY c.numero, v.numero
+      LIMIT ${limite}
+    `
+  }
   return await sql`
     SELECT v.id, v.numero, v.texto,
            l.id AS libro_id, l.nombre AS libro, l.abreviatura, l.testamento, l.orden,

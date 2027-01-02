@@ -904,3 +904,8 @@ body { max-width: 100%; }
   .pat-stats > div { padding: 10px 12px !important; }
   .pat-stats > div > div:last-child { font-size: 18px !important; overflow-wrap: anywhere; line-height: 1.15 !important; }
 }
+
+.pat-libros-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 42vh; }
+.pat-libros-grid > button { font-family: var(--mono) !important; font-size: 12px !important; padding: 9px 2px !important; }
+.pat-libros-grid > button .n { color: var(--text-muted); font-size: 10px; }
+.pat-libros-grid > button.activo { border-color: var(--gold); background: var(--gold-glow); color: var(--gold); }
