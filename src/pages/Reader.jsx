@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { getLibro, getCapitulos, getVersiculos, getEspecialesPorCapitulo, getContadorEspeciales, getPericopas, getLibros } from '../lib/db.js'
+import IntroLibro from '../components/IntroLibro.jsx'
 import { resaltarTexto } from '../lib/resaltador.js'
 
 const ESTILOS_RESALTADO = {
@@ -326,6 +327,7 @@ export default function Reader() {
           <span className="book-info-label">Testamento</span>
           <span className="book-info-val">{libro.testamento}</span>
         </div>
+      <IntroLibro libroId={libro.id} />
       </div>
 
       {/* ─── VERSE AREA ─── */}

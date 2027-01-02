@@ -238,3 +238,13 @@ export async function getPericopas(libroId, capitulo) {
     return [] // la tabla aún no existe
   }
 }
+
+// ─── INTRODUCCIÓN COMPLETA DE CADA LIBRO ─────────────────────
+export async function getIntroduccion(libroId) {
+  try {
+    const r = await sql`SELECT datos FROM introducciones WHERE libro_id = ${libroId} LIMIT 1`
+    return r[0]?.datos || null
+  } catch (e) {
+    return null // la tabla aún no existe o el libro no tiene introducción
+  }
+}
