@@ -79,7 +79,7 @@ export default function Numerologia() {
       </div>
 
       {/* Filtros por tipo */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
+      <div className="chips-grid" style={{ marginBottom: 20 }}>
         <button onClick={() => setFiltroTipo('todos')} style={{
           fontFamily: 'var(--mono)', fontSize: 10, padding: '6px 14px', borderRadius: 4,
           border: `1px solid ${filtroTipo === 'todos' ? 'var(--gold)' : 'var(--border2)'}`,

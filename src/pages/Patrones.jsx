@@ -537,7 +537,7 @@ export default function Patrones() {
                 </div>
                 {lista.map(v => (
                   <div key={v.id} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 14px', marginBottom: 8 }}>
-                    <Link to={`/leer/${v.libro_id}/${v.capitulo}`} style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--gold)', textDecoration: 'underline', display: 'inline-block', marginBottom: 6 }}>
+                    <Link to={`/leer/${v.libro_id}/${v.capitulo}?v=${v.numero}`} style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--gold)', textDecoration: 'underline', display: 'inline-block', marginBottom: 6 }}>
                       {v.libro} {v.capitulo}:{v.numero} →
                     </Link>
                     <div style={{ fontFamily: 'var(--crimson)', fontSize: 16, lineHeight: 1.6, color: 'var(--text)' }}>

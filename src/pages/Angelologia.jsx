@@ -61,7 +61,7 @@ export default function Angelologia() {
       </div>
 
       {/* Filtros */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+      <div className="chips-grid" style={{ marginBottom: 16 }}>
         <input
           style={{ background: 'var(--surface2)', border: '1px solid var(--border2)', color: 'var(--text)', fontFamily: 'var(--sans)', fontSize: 13, padding: '8px 14px', borderRadius: 'var(--radius)', outline: 'none', minWidth: 180 }}
           placeholder="Buscar por nombre o misión..."

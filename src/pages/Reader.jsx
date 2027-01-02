@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { getLibro, getCapitulos, getVersiculos, getEspecialesPorCapitulo, getContadorEspeciales, getPericopas } from '../lib/db.js'
 import { resaltarTexto } from '../lib/resaltador.js'
 
@@ -85,6 +85,8 @@ function VerseTooltip({ especial }) {
 export default function Reader() {
   const { libroId, capituloNum } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const versoParam = parseInt(searchParams.get('v')) || null
 
   const [libro, setLibro]           = useState(null)
   const [capitulos, setCapitulos]   = useState([])
@@ -138,10 +140,19 @@ export default function Reader() {
       setEspeciales(espMap)
       setContadores(cont)
       setLoading(false)
-      // Scroll al inicio del capítulo
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      if (versoParam) {
+        // Bajar al versículo pedido (desde Patrones) y resaltarlo
+        setHighlighted(versoParam)
+        setTimeout(() => {
+          const el = verseRefs.current[versoParam]
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }, 150)
+      } else {
+        // Scroll al inicio del capítulo
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
     }).catch(console.error)
-  }, [capitulos, capituloNum])
+  }, [capitulos, capituloNum, versoParam])
 
   function irCapitulo(num) {
     navigate(`/leer/${libroId}/${num}`)

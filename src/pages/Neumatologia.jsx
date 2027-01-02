@@ -287,7 +287,7 @@ export default function Neumatologia() {
       {/* NOMBRES */}
       {tab === 'nombres' && !loading && (
         <div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          <div className="chips-grid" style={{ marginBottom: 16 }}>
             <input style={{ background: 'var(--surface2)', border: '1px solid var(--border2)', color: 'var(--text)', fontFamily: 'var(--sans)', fontSize: 13, padding: '8px 14px', borderRadius: 'var(--radius)', outline: 'none', minWidth: 200 }}
               placeholder="Buscar nombre..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
             {['todos','divino','relacional','funcional','profético','soteriológico'].map(c => (
@@ -335,7 +335,7 @@ export default function Neumatologia() {
       {/* OBRAS */}
       {tab === 'obras' && !loading && (
         <div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          <div className="chips-grid" style={{ marginBottom: 16 }}>
             <input style={{ background: 'var(--surface2)', border: '1px solid var(--border2)', color: 'var(--text)', fontFamily: 'var(--sans)', fontSize: 13, padding: '8px 14px', borderRadius: 'var(--radius)', outline: 'none', minWidth: 200 }}
               placeholder="Buscar obra..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
             <Chip label={`Todas (${data.obras?.length || 0})`} color="var(--gold)" active={filtro === 'todos'} onClick={() => setFiltro('todos')} />
@@ -426,7 +426,7 @@ export default function Neumatologia() {
       {/* DONES */}
       {tab === 'dones' && !loading && (
         <div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          <div className="chips-grid" style={{ marginBottom: 16 }}>
             <input style={{ background: 'var(--surface2)', border: '1px solid var(--border2)', color: 'var(--text)', fontFamily: 'var(--sans)', fontSize: 13, padding: '8px 14px', borderRadius: 'var(--radius)', outline: 'none', minWidth: 180 }}
               placeholder="Buscar don..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
             {['todos','revelacion','poder','servicio','liderazgo'].map(c => (
